@@ -56,3 +56,35 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+
+
+
+
+Compañeros, ya actualicé la configuración de nuestro proyecto Laravel.
+
+Para tener los últimos cambios, ingresen a la carpeta del proyecto desde VS Code y ejecuten los siguientes comandos:
+
+```bash
+git pull origin main
+composer install
+npm ci
+```
+
+Después, para ejecutar el proyecto, abran dos terminales:
+
+**Terminal 1:**
+```bash
+php artisan serve
+```
+
+**Terminal 2:**
+```bash
+npm run dev
+```
+
+Antes de hacer `git pull`, asegúrense de guardar sus cambios locales para evitar conflictos.
+
+No necesitan crear otro proyecto ni volver a clonar el repositorio.
+
