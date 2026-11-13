@@ -1,6 +1,7 @@
 
 <?php
-
+use App\Http\Controllers\Admin\PeliculaController;
+use App\Http\Controllers\Admin\ProductoConfiteriaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CompraController;
 
@@ -45,8 +46,49 @@ Route::get('/pago', [CompraController::class, 'pago'])
     ->name('pago');
 
 
-// 7. CONFIRMACIÓN DE DEMOSTRACIÓN
-// Recibe los datos del formulario de pago.
-// Todavía no registra compras ni procesa pagos reales.
+
+/*
+|--------------------------------------------------------------------------
+| 7. CONFIRMACIÓN DE COMPRA
+|--------------------------------------------------------------------------
+| Recibe los datos del formulario de pago.
+| Actualmente corresponde a una demostración.
+*/
 Route::post('/confirmar', [CompraController::class, 'confirmar'])
     ->name('confirmar');
+
+
+/*
+|--------------------------------------------------------------------------
+| 8. PÁGINAS INFORMATIVAS
+|--------------------------------------------------------------------------
+| Rutas correspondientes a las páginas del sitio.
+*/
+Route::view('/nosotros', 'nosotros')
+    ->name('nosotros');
+
+Route::view('/prueba-layout', 'prueba-layout');
+
+
+/*
+|--------------------------------------------------------------------------
+| 9. ADMINISTRACIÓN
+|--------------------------------------------------------------------------
+| Rutas para administrar películas y productos de confitería.
+| Se conservan las funcionalidades desarrolladas por el equipo.
+*/
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    // Administración de películas.
+    Route::resource('peliculas', PeliculaController::class);
+
+    // Administración de productos de confitería.
+    Route::resource(
+        'productos-confiteria',
+        ProductoConfiteriaController::class
+    )->parameters([
+        'productos-confiteria' => 'productos_confiteria'
+    ]);
+
+});
+
