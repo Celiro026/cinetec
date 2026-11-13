@@ -7,3 +7,4 @@ Route::get('/', function () {
 });
 
 Route::view('/nosotros', 'nosotros')->name('nosotros');
+Route::view('/prueba-layout', 'prueba-layout');
