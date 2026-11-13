@@ -162,7 +162,7 @@
                 </a>
 
                 <!-- Instagram -->
-                <a href="#" aria-label="Instagram"
+                <a href="https://www.instagram.com/mas_cinetec/" aria-label="Instagram"
                    class="flex h-10 w-10 items-center justify-center rounded-full
                           border border-white/70 text-white transition
                           hover:scale-110 hover:bg-[#0F9BA8]">
