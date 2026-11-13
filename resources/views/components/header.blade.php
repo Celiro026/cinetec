@@ -40,49 +40,64 @@
         <!-- Acciones de usuario y carrito -->
         <div class="flex items-center gap-3">
 
-            <!-- Mi cuenta: texto e icono en computadora -->
-            <a href="{{ url('/login') }}"
-               class="hidden items-center gap-2 rounded-full border-2 border-[#102A36]
-                      px-5 py-2 font-semibold text-[#102A36] transition
-                      hover:bg-[#102A36] hover:text-white md:flex">
+            <!-- Usuario autenticado: cerrar sesión -->
+            @auth
+                <form method="POST" action="{{ route('logout') }}" class="hidden md:block">
+                    @csrf
 
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     class="h-5 w-5"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
+                    <button type="submit"
+                        class="rounded-full border-2 border-[#102A36]
+                               px-5 py-2 font-semibold text-[#102A36]
+                               transition hover:bg-[#102A36] hover:text-white">
+                        Cerrar sesión
+                    </button>
+                </form>
+            @else
 
-                    <circle cx="12" cy="8" r="4"/>
-                    <path d="M5 21a7 7 0 0 1 14 0"/>
+                <!-- Mi cuenta: computadora -->
+                <a href="{{ url('/login') }}"
+                   class="hidden items-center gap-2 rounded-full border-2 border-[#102A36]
+                          px-5 py-2 font-semibold text-[#102A36] transition
+                          hover:bg-[#102A36] hover:text-white md:flex">
 
-                </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24"
+                         class="h-5 w-5"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
 
-                Mi cuenta
-            </a>
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M5 21a7 7 0 0 1 14 0"/>
 
-            <!-- Mi cuenta: solo icono en celular -->
-            <a href="{{ url('/login') }}"
-               aria-label="Mi cuenta"
-               class="flex h-10 w-10 items-center justify-center rounded-full
-                      text-[#102A36] transition hover:bg-gray-200 md:hidden">
+                    </svg>
 
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     viewBox="0 0 24 24"
-                     class="h-6 w-6"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
+                    Mi cuenta
+                </a>
 
-                    <circle cx="12" cy="8" r="4"/>
-                    <path d="M5 21a7 7 0 0 1 14 0"/>
+                <!-- Mi cuenta: celular -->
+                <a href="{{ url('/login') }}"
+                   aria-label="Mi cuenta"
+                   class="flex h-10 w-10 items-center justify-center rounded-full
+                          text-[#102A36] transition hover:bg-gray-200 md:hidden">
 
-                </svg>
-            </a>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24"
+                         class="h-6 w-6"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M5 21a7 7 0 0 1 14 0"/>
+
+                    </svg>
+                </a>
+            @endauth
 
             <!-- Carrito -->
             <a href="{{ url('/carrito') }}"
@@ -109,7 +124,7 @@
                 <span class="hidden md:inline">Carrito</span>
             </a>
 
-            <!-- Botón hamburguesa: solo celular -->
+            <!-- Botón hamburguesa: celular -->
             <button
                 type="button"
                 id="menu-toggle"
@@ -178,6 +193,23 @@
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Nosotros
             </a>
+
+            <!-- Opciones de usuario en celular -->
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button type="submit"
+                        class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+                        Cerrar sesión
+                    </button>
+                </form>
+            @else
+                <a href="{{ url('/login') }}"
+                   class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+                    Mi cuenta
+                </a>
+            @endauth
 
         </div>
 
