@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Pelicula;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class PeliculaController extends Controller
+{
+    // Listar y buscar películas            
+    public function index(Request $request): View
+    {
+        $buscar = $request->input('buscar', '');
+
+        $peliculas = Pelicula::where('titulo', 'like', "%{$buscar}%")
+            ->orderBy('titulo')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.peliculas.index', compact('peliculas'));
+    }
+
+    // Mostrar formulario de registro
+    public function create(): View
+    {
+        $pelicula = new Pelicula(['estado' => 'activa']);
+
+        return view('admin.peliculas.create', compact('pelicula'));
+    }
+
+    // Registrar película
+    public function store(Request $request): RedirectResponse
+    {
+        $datos = $this->validar($request);
+
+        if ($request->hasFile('imagen_poster')) {
+            $datos['imagen_poster'] = $request->file('imagen_poster')
+                ->store('posters', 'public');
+        }
+
+        Pelicula::create($datos);
+
+        return redirect()->route('admin.peliculas.index')
+            ->with('success', 'Película registrada correctamente.');
+    }
+
+    // Mostrar detalles
+    public function show(Pelicula $pelicula): View
+    {
+        return view('admin.peliculas.show', compact('pelicula'));
+    }
+
+    // Mostrar formulario de edición
+    public function edit(Pelicula $pelicula): View
+    {
+        return view('admin.peliculas.edit', compact('pelicula'));
+    }
+
+    // Actualizar película
+    public function update(Request $request, Pelicula $pelicula): RedirectResponse
+    {
+        $datos = $this->validar($request, $pelicula);
+
+        if ($request->hasFile('imagen_poster')) {
+            if ($pelicula->imagen_poster) {
+                Storage::disk('public')->delete($pelicula->imagen_poster);
+            }
+            $datos['imagen_poster'] = $request->file('imagen_poster')
+                ->store('posters', 'public');
+        } else {
+            // Sin archivo nuevo: se conserva el póster actual
+            unset($datos['imagen_poster']);
+        }
+
+        $pelicula->update($datos);
+
+        return redirect()->route('admin.peliculas.index')
+            ->with('success', 'Película actualizada correctamente.');
+    }
+
+    // Desactivar película (eliminación lógica)
+public function destroy(Pelicula $pelicula): RedirectResponse
+{
+    $pelicula->update(['estado' => 'inactiva']);
+
+    return redirect()->route('admin.peliculas.index')
+        ->with('success', "La película «{$pelicula->titulo}» fue desactivada.");
+}
+
+    // Validar los datos del formulario
+    private function validar(Request $request, ?Pelicula $pelicula = null): array
+    {
+        return $request->validate([
+            'titulo' => [
+                'required',
+                'string',
+                'max:150',
+                Rule::unique('peliculas', 'titulo')->ignore($pelicula), //impide registrar títulos duplicados
+            ],
+            'sinopsis'      => ['nullable', 'string', 'max:1000'],
+            'genero'        => ['required', 'string', 'max:50'],
+            'duracion'      => ['required', 'integer', 'min:1', 'max:600'],
+            'director'      => ['required', 'string', 'max:100'],
+            'clasificacion' => ['required', 'string', 'max:20'],
+            'idioma'        => ['required', 'string', 'max:50'],
+            'modalidad' => ['required', 'in:doblada,subtitulada'],
+            'fecha_estreno' => ['nullable', 'date'],
+            'imagen_poster' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'estado'    => ['required', 'in:activa,inactiva'],
+        ]);
+    }
+}
