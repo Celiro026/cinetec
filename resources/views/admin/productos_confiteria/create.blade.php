@@ -1,51 +1,156 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Registrar producto</title>
-</head>
-<body>
 
-    <h1>Registrar producto de confitería</h1>
+@extends('layouts.admin.app')
 
-    <form action="{{ route('admin.productos-confiteria.store') }}" method="POST" enctype="multipart/form-data">
+@section('title', 'Registrar producto')
+
+@section('content')
+
+<div class="mb-6">
+
+    <a href="{{ route('admin.productos-confiteria.index') }}"
+       class="text-[#214653] hover:text-[#0F9BA8] transition">
+        ← Volver a productos
+    </a>
+
+    <h2 class="text-3xl font-bold text-[#102A36] mt-4">
+        Registrar producto
+    </h2>
+
+    <p class="text-gray-500 mt-2">
+        Completa los datos para registrar un nuevo producto de confitería.
+    </p>
+
+</div>
+
+<div class="bg-white rounded-xl shadow p-6">
+
+    <form action="{{ route('admin.productos-confiteria.store') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
         @csrf
 
-        <label>Nombre:</label>
-        <input type="text" name="nombre" required>
-        <br><br>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        <label>Categoría:</label>
-        <input type="text" name="categoria" required>
-        <br><br>
+            <div>
+                <label class="block text-[#214653] font-medium mb-2">
+                    Nombre del producto
+                </label>
 
-        <label>Precio:</label>
-        <input type="number" name="precio" step="0.01" min="0" required>
-        <br><br>
+                <input type="text"
+                       name="nombre"
+                       value="{{ old('nombre') }}"
+                       required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+            </div>
 
-        <label>Stock:</label>
-        <input type="number" name="stock" min="0" value="100" required>
-        <br><br>
+            <div>
+                <label class="block text-[#214653] font-medium mb-2">
+                    Categoría
+                </label>
 
-        <label>Stock mínimo:</label>
-        <input type="number" name="stock_minimo" min="0" value="10" required>
-        <br><br>
+                <input type="text"
+                       name="categoria"
+                       value="{{ old('categoria') }}"
+                       required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+            </div>
 
-        <label>Imagen:</label>
-        <input type="file" name="imagen" accept="image/*">
-        <br><br>
+            <div>
+                <label class="block text-[#214653] font-medium mb-2">
+                    Precio (S/)
+                </label>
 
-        <label>Estado:</label>
-        <select name="estado" required>
-            <option value="activo">Activo</option>
-            <option value="inactivo">Inactivo</option>
-        </select>
-        <br><br>
+                <input type="number"
+                       name="precio"
+                       value="{{ old('precio') }}"
+                       step="0.01"
+                       min="0"
+                       required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+            </div>
 
-        <button type="submit">Guardar producto</button>
+            <div>
+                <label class="block text-[#214653] font-medium mb-2">
+                    Stock
+                </label>
 
-        <a href="{{ route('admin.productos-confiteria.index') }}">Cancelar</a>
+                <input type="number"
+                       name="stock"
+                       value="{{ old('stock', 100) }}"
+                       min="0"
+                       required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+            </div>
+
+            <div>
+                <label class="block text-[#214653] font-medium mb-2">
+                    Stock mínimo
+                </label>
+
+                <input type="number"
+                       name="stock_minimo"
+                       value="{{ old('stock_minimo', 10) }}"
+                       min="0"
+                       required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+            </div>
+
+            <div>
+                <label class="block text-[#214653] font-medium mb-2">
+                    Estado
+                </label>
+
+                <select name="estado"
+                        required
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                    <option value="activo" {{ old('estado', 'activo') == 'activo' ? 'selected' : '' }}>
+                        Activo
+                    </option>
+
+                    <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>
+                        Inactivo
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="md:col-span-2">
+
+                <label class="block text-[#214653] font-medium mb-2">
+                    Imagen del producto
+                </label>
+
+                <input type="file"
+                       name="imagen"
+                       accept="image/*"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2">
+
+                <p class="text-gray-500 text-sm mt-2">
+                    Selecciona una imagen para el producto.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="flex gap-3 mt-8 pt-6 border-t">
+
+            <button type="submit"
+                    class="bg-[#F28C45] hover:bg-[#E67832] text-white px-6 py-2 rounded-lg transition">
+                Guardar producto
+            </button>
+
+            <a href="{{ route('admin.productos-confiteria.index') }}"
+               class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg transition">
+                Cancelar
+            </a>
+
+        </div>
+
     </form>
 
-</body>
-</html>
+</div>
+
+@endsection

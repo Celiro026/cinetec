@@ -1,52 +1,131 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Detalle de película</title>
-</head>
-<body>
 
-    <h1>Detalles de la película</h1>
+@extends('layouts.admin.app')
 
-    <p><strong>Título:</strong> {{ $pelicula->titulo }}</p>
+@section('title', 'Detalle de película')
 
-    <p><strong>Sinopsis:</strong> {{ $pelicula->sinopsis }}</p>
+@section('content')
 
-    <p><strong>Género:</strong> {{ $pelicula->genero }}</p>
+<div class="flex justify-between items-center mb-6">
 
-    <p><strong>Duración:</strong> {{ $pelicula->duracion }} minutos</p>
+    <div>
+        <h2 class="text-3xl font-bold text-[#102A36]">
+            Detalle de película
+        </h2>
 
-    <p><strong>Director:</strong> {{ $pelicula->director }}</p>
+        <p class="text-gray-500 mt-2">
+            Información de la película registrada.
+        </p>
+    </div>
 
-    <p><strong>Clasificación:</strong> {{ $pelicula->clasificacion }}</p>
-
-    <p><strong>Idioma:</strong> {{ $pelicula->idioma }}</p>
-
-    <p><strong>Modalidad:</strong> {{ $pelicula->modalidad }}</p>
-
-    <p><strong>Fecha de estreno:</strong> {{ $pelicula->fecha_estreno }}</p>
-
-    <p><strong>Estado:</strong>
-        {{ $pelicula->estado ? 'Activo' : 'Inactivo' }}
-    </p>
-
-    <!-- Mostrar el póster si existe -->
-    @if ($pelicula->imagen_poster)
-        <p><strong>Póster:</strong></p>
-
-        <img src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
-             alt="Póster de {{ $pelicula->titulo }}"
-             width="200">
-    @endif
-
-    <br><br>
-
-    <a href="{{ route('admin.peliculas.index') }}">
-        Volver al listado
-    </a>               
-    <a href="{{ route('admin.peliculas.edit', $pelicula) }}">
-        Editar película
+    <a href="{{ route('admin.peliculas.index') }}"
+       class="bg-[#214653] hover:bg-[#102A36] text-white px-5 py-2 rounded-lg transition">
+        Volver
     </a>
 
-</body>
-</html>
+</div>
+
+<div class="bg-white rounded-xl shadow p-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div>
+            <p class="text-gray-500 text-sm">Título</p>
+            <p class="text-[#102A36] font-semibold text-lg">
+                {{ $pelicula->titulo }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Género</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->genero }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Duración</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->duracion }} minutos
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Director</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->director }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Clasificación</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->clasificacion }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Idioma</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->idioma }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Modalidad</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->modalidad }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Fecha de estreno</p>
+            <p class="text-[#102A36] font-semibold">
+                {{ $pelicula->fecha_estreno }}
+            </p>
+        </div>
+
+        <div>
+            <p class="text-gray-500 text-sm">Estado</p>
+
+            @if ($pelicula->estado == 'activa')
+                <span class="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                    Activa
+                </span>
+            @else
+                <span class="inline-block bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-sm">
+                    Inactiva
+                </span>
+            @endif
+        </div>
+
+        <div class="md:col-span-2">
+            <p class="text-gray-500 text-sm mb-2">Sinopsis</p>
+            <p class="text-gray-700 leading-relaxed">
+                {{ $pelicula->sinopsis }}
+            </p>
+        </div>
+
+        @if ($pelicula->imagen_poster)
+            <div class="md:col-span-2">
+                <p class="text-gray-500 text-sm mb-3">Póster</p>
+
+                <img src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
+                     alt="Póster de {{ $pelicula->titulo }}"
+                     class="w-48 rounded-lg shadow">
+            </div>
+        @endif
+
+    </div>
+
+    <div class="border-t mt-8 pt-6">
+
+        <a href="{{ route('admin.peliculas.edit', $pelicula) }}"
+           class="inline-block bg-[#F28C45] hover:bg-[#E67832] text-white px-5 py-2 rounded-lg transition">
+            Editar película
+        </a>
+
+    </div>
+
+</div>
+
+@endsection

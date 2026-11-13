@@ -1,108 +1,143 @@
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Listado de películas</title>
-</head>
-<body>
+@extends('layouts.admin.app')
 
-    <h1>Administración de películas</h1>
+@section('title', 'Administrar películas')
 
-    <!-- Mensaje de confirmación -->
-    @if (session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
+@section('content')
 
-    <!-- Botón para registrar una película -->
-    <a href="{{ route('admin.peliculas.create') }}">
-        Registrar película
-    </a>
+<h2 class="text-3xl font-bold text-[#102A36] mb-6">
+    Administración de películas
+</h2>
 
-    <hr>
+<div class="bg-white rounded-xl shadow p-6">
 
-    <h2>Películas registradas</h2>
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold text-[#214653]">
+            Películas registradas
+        </h3>
 
-    <!-- Formulario de búsqueda -->
-    <form action="{{ route('admin.peliculas.index') }}" method="GET">
+        <a href="{{ route('admin.peliculas.create') }}"
+           class="bg-[#F28C45] text-white px-5 py-2 rounded-lg hover:bg-[#E67832] transition">
+            + Registrar película
+        </a>
+    </div>
+
+    <p class="text-gray-600 mb-4">
+        {{ $peliculas->total() }} películas encontradas.
+    </p>
+
+    <form action="{{ route('admin.peliculas.index') }}"
+          method="GET"
+          class="flex gap-2 mb-5">
+
         <input
             type="search"
             name="buscar"
-            placeholder="Buscar película..."
-            value="{{ request('buscar') }}" //recupera el valor de búsqueda actual para mantenerlo en el campo de búsqueda
+            placeholder="Buscar película por título..."
+            value="{{ request('buscar') }}"
+            class="border border-gray-300 rounded-lg px-4 py-2 flex-1"
         >
 
-        <button type="submit">Buscar</button>
+        <button type="submit"
+                class="bg-[#214653] text-white px-5 py-2 rounded-lg hover:bg-[#102A36] transition">
+            Buscar
+        </button>
+
     </form>
 
-    <!-- Cantidad de películas -->
-    <p>{{ $peliculas->total() }} películas encontradas.</p> 
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
 
-    <!-- Tabla de películas -->
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Título</th>-
-                <th>Género</th>
-                <th>Duración</th>
-                <th>Director</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @forelse ($peliculas as $pelicula)
-                <tr>
-                    <td>{{ $pelicula->titulo }}</td>
-                    <td>{{ $pelicula->genero }}</td>
-                    <td>{{ $pelicula->duracion }} min</td>
-                    <td>{{ $pelicula->director }}</td>
-
-                    <td>
-    {{ ucfirst($pelicula->estado) }}
-</td>
-
-                    <td>
-                        <a href="{{ route('admin.peliculas.show', $pelicula) }}">
-                            Ver
-                        </a>
-
-                        <a href="{{ route('admin.peliculas.edit', $pelicula) }}">
-                            Editar
-                        </a>
-
-                        <!-- Desactivar solamente si está activo -->
-                        @if ($pelicula->estado == 'activa')
-                            <form
-                                action="{{ route('admin.peliculas.destroy', $pelicula) }}"
-                                method="POST"
-                            >
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit">
-                                    Desactivar
-                                </button>
-                            </form>
-                        @endif
-                    </td>
+            <thead>
+                <tr class="bg-[#102A36] text-white">
+                    <th class="p-3">Título</th>
+                    <th class="p-3">Género</th>
+                    <th class="p-3">Duración</th>
+                    <th class="p-3">Estado</th>
+                    <th class="p-3 text-center">Acciones</th>
                 </tr>
+            </thead>
 
-            @empty
-                <tr>
-                    <td colspan="6">
-                        No se encontraron películas.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            <tbody>
+                @forelse ($peliculas as $pelicula)
 
-    <!-- Enlaces de paginación -->
-    <div>
-        {{ $peliculas->links() }} 
+                    <tr class="border-b hover:bg-gray-50 transition">
+
+                        <td class="p-3">{{ $pelicula->titulo }}</td>
+
+                        <td class="p-3">{{ $pelicula->genero }}</td>
+
+                        <td class="p-3">{{ $pelicula->duracion }} min</td>
+
+                        <td class="p-3">
+                            @if ($pelicula->estado == 'activa')
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                    Activa
+                                </span>
+                            @else
+                                <span class="bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-sm">
+                                    Inactiva
+                                </span>
+                            @endif
+                        </td>
+
+                        <td class="p-3">
+                            <div class="flex items-center justify-center gap-3">
+
+                               <a href="{{ route('admin.peliculas.show', $pelicula) }}"
+   class="bg-[#F28C45] hover:bg-[#E67832] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+    Ver
+</a>
+
+                                <a href="{{ route('admin.peliculas.edit', $pelicula) }}"
+                                   class="bg-[#214653] hover:bg-[#102A36] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+                                    Editar
+                                </a>
+
+                                @if ($pelicula->estado == 'activa')
+
+                                    <form action="{{ route('admin.peliculas.destroy', $pelicula) }}"
+                                          method="POST">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                class="bg-[#F28C45] hover:bg-[#E67832] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+                                            Desactivar
+                                        </button>
+                                    </form>
+
+                                @else
+
+                                    <span class="text-gray-500 text-sm whitespace-nowrap">
+                                        Sin acciones
+                                    </span>
+
+                                @endif
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+                        <td colspan="5" class="p-5 text-center">
+                            No hay películas registradas.
+                        </td>
+                    </tr>
+
+                @endforelse
+            </tbody>
+
+        </table>
     </div>
 
-</body>
-</html>
+    <div class="mt-6">
+        {{ $peliculas->links() }}
+    </div>
+
+</div>
+
+@endsection

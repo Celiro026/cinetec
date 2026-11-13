@@ -35,6 +35,6 @@ class Pelicula extends Model
     #[Scope]
     protected function activas(Builder $consulta): void
     {
-        $consulta->where('estado', true);
+        $consulta->where('estado', 'activa');
     }
 }
