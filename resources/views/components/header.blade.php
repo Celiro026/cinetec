@@ -4,7 +4,7 @@
     <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8">
 
         <!-- Logo CineTec -->
-        <a href="{{ url('/') }}" class="shrink-0">
+        <a href="{{ route('inicio') }}" class="shrink-0">
             <img
                 src="{{ asset('img/logo_cinetec.png') }}"
                 alt="CineTec - Más que cine"
@@ -15,22 +15,23 @@
         <!-- Navegación para computadora -->
         <div class="hidden items-center gap-7 md:flex">
 
-            <a href="{{ url('/') }}"
+            <a href="{{ route('inicio') }}"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Inicio
             </a>
 
-            <a href="{{ url('/cartelera') }}"
+            <a href="{{ route('cartelera') }}"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Cartelera
             </a>
 
-            <a href="{{ url('/confiteria') }}"
+            <!-- Pendiente: crear ruta de Confitería -->
+            <a href="#"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Confitería
             </a>
 
-            <a href="{{ url('/nosotros') }}"
+            <a href="{{ route('nosotros') }}"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Nosotros
             </a>
@@ -41,7 +42,8 @@
         <div class="flex items-center gap-3">
 
             <!-- Mi cuenta: texto e icono en computadora -->
-            <a href="{{ url('/login') }}"
+            <!-- Pendiente: crear ruta de Login -->
+            <a href="#"
                class="hidden items-center gap-2 rounded-full border-2 border-[#102A36]
                       px-5 py-2 font-semibold text-[#102A36] transition
                       hover:bg-[#102A36] hover:text-white md:flex">
@@ -64,7 +66,8 @@
             </a>
 
             <!-- Mi cuenta: solo icono en celular -->
-            <a href="{{ url('/login') }}"
+            <!-- Pendiente: crear ruta de Login -->
+            <a href="#"
                aria-label="Mi cuenta"
                class="flex h-10 w-10 items-center justify-center rounded-full
                       text-[#102A36] transition hover:bg-gray-200 md:hidden">
@@ -85,7 +88,8 @@
             </a>
 
             <!-- Carrito -->
-            <a href="{{ url('/carrito') }}"
+            <!-- Pendiente: confirmar o crear ruta de Carrito -->
+            <a href="#"
                aria-label="Carrito de compras"
                class="flex h-10 w-10 items-center justify-center rounded-full
                       bg-[#F28C45] text-white transition hover:bg-[#e67830]
@@ -159,22 +163,23 @@
 
         <div class="flex flex-col gap-4">
 
-            <a href="{{ url('/') }}"
+            <a href="{{ route('inicio') }}"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Inicio
             </a>
 
-            <a href="{{ url('/cartelera') }}"
+            <a href="{{ route('cartelera') }}"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Cartelera
             </a>
 
-            <a href="{{ url('/confiteria') }}"
+            <!-- Pendiente: crear ruta de Confitería -->
+            <a href="#"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Confitería
             </a>
 
-            <a href="{{ url('/nosotros') }}"
+            <a href="{{ route('nosotros') }}"
                class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
                 Nosotros
             </a>
