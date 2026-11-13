@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gray-100 text-gray-900">
+<body class="min-h-screen bg-crema">
 
     {{-- Aquí se mostrará el contenido de cada vista --}}
     {{ $slot }}
