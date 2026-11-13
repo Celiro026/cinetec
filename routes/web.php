@@ -1,94 +1,64 @@
-
 <?php
+
 use App\Http\Controllers\Admin\PeliculaController;
 use App\Http\Controllers\Admin\ProductoConfiteriaController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CompraController;
+use Illuminate\Support\Facades\Route;
 
-// =====================================
-// PROCESO PRINCIPAL DE CINETEC
-// LABORATORIO 09: RUTAS Y CONTROLADORES
-// =====================================
+/*
+|--------------------------------------------------------------------------
+| ZONA PUBLICA: proceso principal de CineTec (rutas de Piero)
+|--------------------------------------------------------------------------
+*/
 
-// 1. HOME
-// Muestra la página principal de CineTec.
+// 1. Home
 Route::get('/', [CompraController::class, 'inicio'])
     ->name('inicio');
 
-
-// 2. CARTELERA
-// Muestra las películas registradas en MySQL.
+// 2. Cartelera
 Route::get('/cartelera', [CompraController::class, 'cartelera'])
     ->name('cartelera');
 
-
-// 3. SELECCIONAR FUNCIÓN
-// Muestra las funciones de la película seleccionada.
+// 3. Seleccionar funcion
 Route::get('/funciones/{pelicula}', [CompraController::class, 'funciones'])
     ->name('funciones');
 
-
-// 4. SELECCIONAR ASIENTOS
-// Muestra la distribución de asientos de la función.
+// 4. Seleccionar asientos
 Route::get('/asientos/{funcion}', [CompraController::class, 'asientos'])
     ->name('asientos');
 
-
-// 5. CARRITO / RESUMEN DE COMPRA
-// Muestra los asientos seleccionados y el importe total.
+// 5. Carrito / resumen de compra
 Route::get('/resumen', [CompraController::class, 'resumen'])
     ->name('resumen');
 
-
-// 6. PAGO DE DEMOSTRACIÓN
-// Permite elegir un método de pago de prueba.
+// 6. Pago de demostracion
 Route::get('/pago', [CompraController::class, 'pago'])
     ->name('pago');
 
-
-
-/*
-|--------------------------------------------------------------------------
-| 7. CONFIRMACIÓN DE COMPRA
-|--------------------------------------------------------------------------
-| Recibe los datos del formulario de pago.
-| Actualmente corresponde a una demostración.
-*/
+// 7. Confirmacion de compra
 Route::post('/confirmar', [CompraController::class, 'confirmar'])
     ->name('confirmar');
 
-
-/*
-|--------------------------------------------------------------------------
-| 8. PÁGINAS INFORMATIVAS
-|--------------------------------------------------------------------------
-| Rutas correspondientes a las páginas del sitio.
-*/
+// 8. Paginas informativas
 Route::view('/nosotros', 'nosotros')
     ->name('nosotros');
 
 Route::view('/prueba-layout', 'prueba-layout');
 
-
 /*
 |--------------------------------------------------------------------------
-| 9. ADMINISTRACIÓN
+| ZONA ADMIN: solo con sesion iniciada y rol Administrador (rutas de Angel)
 |--------------------------------------------------------------------------
-| Rutas para administrar películas y productos de confitería.
-| Se conservan las funcionalidades desarrolladas por el equipo.
 */
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:Administrador'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
 
-    // Administración de películas.
-    Route::resource('peliculas', PeliculaController::class);
+        // Administracion de peliculas
+        Route::resource('peliculas', PeliculaController::class);
 
-    // Administración de productos de confitería.
-    Route::resource(
-        'productos-confiteria',
-        ProductoConfiteriaController::class
-    )->parameters([
-        'productos-confiteria' => 'productos_confiteria'
-    ]);
-
-});
-
+        // Administracion de productos de confiteria
+        Route::resource('productos-confiteria', ProductoConfiteriaController::class)
+            ->parameters(['productos-confiteria' => 'productos_confiteria']);
+    });
