@@ -5,17 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    {{-- Título de la página --}}
-    <title>CineTec</title>
+    <title>@yield('title', 'CineTec - Más que cine')</title>
 
-    {{-- Cargar Tailwind CSS y JavaScript con Vite --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-crema">
+<body class="min-h-screen flex flex-col bg-[#F6F4EF]">
 
-    {{-- Aquí se mostrará el contenido de cada vista --}}
-    {{ $slot }}
+    {{-- Cabecera compartida --}}
+    @include('components.header')
+
+    {{-- Contenido particular de cada página --}}
+    <main class="flex-grow">
+        {{ $slot }}
+    </main>
+
+    {{-- Pie de página compartido --}}
+    @include('components.footer')
 
 </body>
 </html>
