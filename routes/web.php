@@ -62,3 +62,30 @@ Route::middleware(['auth', 'role:Administrador'])
         Route::resource('productos-confiteria', ProductoConfiteriaController::class)
             ->parameters(['productos-confiteria' => 'productos_confiteria']);
     });
+
+
+
+/*
+|--------------------------------------------------------------------------
+| REDIRECCIÓN SEGÚN ROL
+|--------------------------------------------------------------------------
+| Laboratorio 09: rutas
+| Laboratorio 12: modelo User y roles
+*/
+
+// Solo los usuarios autenticados pueden acceder.
+Route::middleware('auth')->get('/panel', function () {
+
+    // Obtener el usuario que inició sesión.
+    /** @var \App\Models\User $usuario */
+    $usuario = \Illuminate\Support\Facades\Auth::user();
+
+    // El administrador entra al CRUD de películas.
+    if ($usuario->hasRole('Administrador')) {
+        return redirect()->route('admin.peliculas.index');
+    }
+
+    // El cliente entra a la cartelera.
+    return redirect()->route('cartelera');
+
+})->name('panel');

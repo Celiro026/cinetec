@@ -2,33 +2,37 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+// Laboratorio 12: modelo de usuario con Eloquent.
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
-use Spatie\Permission\Middleware\RoleMiddleware;
-use Spatie\Permission\Middleware\PermissionMiddleware;
-use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
+// Spatie: permite asignar y comprobar roles.
+use Spatie\Permission\Traits\HasRoles;
+
+// Campos permitidos para crear o actualizar usuarios.
 #[Fillable(['name', 'email', 'password'])]
+
+// Ocultar la contraseña y el token al convertir los datos.
 #[Hidden(['password', 'remember_token'])]
+
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-use HasFactory, Notifiable, HasRoles;
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+
+    // Funcionalidades del modelo de usuario.
+    use HasFactory, Notifiable, HasRoles;
+
+    // Conversión automática de atributos.
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+
+            // Laravel almacena la contraseña con hash.
             'password' => 'hashed',
         ];
     }

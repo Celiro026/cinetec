@@ -30,7 +30,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView(function () {
             return view('auth.register');
         });
-        Fortify::redirects('login', '/admin/peliculas');
+       // Enviar a los usuarios a una ruta que comprueba su rol.
+        Fortify::redirects('login', '/panel');
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
