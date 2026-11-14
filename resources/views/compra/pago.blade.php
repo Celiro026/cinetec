@@ -1,13 +1,14 @@
 
-{{-- LABORATORIO 10: Vista Blade y estilos de CineTec --}}
-{{-- LABORATORIO 13: Formulario POST, CSRF y validaciones --}}
+{{--
+    CINETEC - PAGO SIMULADO
+
+    GLAB 10: Vistas Blade y Tailwind CSS.
+    GLAB 13: Formulario POST y validaciones.
+--}}
 
 <x-layout-cinetec>
 
-    {{-- ============================================ --}}
-    {{-- 1. ENCABEZADO DE LA PÁGINA                    --}}
-    {{-- ============================================ --}}
-
+    {{-- ENCABEZADO --}}
     <header class="bg-marca px-6 py-6 text-white">
 
         <div class="mx-auto max-w-6xl">
@@ -17,26 +18,17 @@
             </h1>
 
             <p>
-                Verifica tus datos y elige el método de pago de demostración.
+                Verifica tus datos y elige un método de pago de demostración.
             </p>
 
         </div>
 
     </header>
 
-
-    {{-- ============================================ --}}
-    {{-- 2. CONTENIDO PRINCIPAL                        --}}
-    {{-- ============================================ --}}
-
+    {{-- CONTENIDO PRINCIPAL --}}
     <main class="mx-auto max-w-6xl px-6 py-8">
 
-
-        {{-- ======================================== --}}
-        {{-- 3. INDICADOR DE PROGRESO                 --}}
-        {{-- ETAPA ACTUAL: PAGO                       --}}
-        {{-- ======================================== --}}
-
+        {{-- PASOS DEL PROCESO DE COMPRA --}}
         <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
 
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
@@ -57,186 +49,178 @@
 
         </div>
 
+        {{-- DATOS DEL COMPRADOR AUTENTICADO --}}
+        {{-- Los datos se obtienen de la sesión. --}}
+        {{-- El navegador no puede seleccionar el user_id. --}}
+        <section class="mb-6 rounded-lg bg-white p-6 shadow-md">
 
-        {{-- ======================================== --}}
-        {{-- 4. FORMULARIO DE CONFIRMACIÓN            --}}
-        {{-- LABORATORIO 13: POST Y CSRF              --}}
-        {{-- ======================================== --}}
+            <h2 class="mb-4 text-xl font-bold text-petroleo">
+                Datos del comprador
+            </h2>
 
-        <form
-            method="POST"
-            action="{{ route('confirmar') }}"
-            class="grid gap-5 md:grid-cols-2"
-        >
+            <p class="mb-2">
+                <strong>Nombre:</strong>
+                {{ $cliente->name }}
+            </p>
 
-            {{-- Token CSRF de Laravel --}}
+            <p>
+                <strong>Correo:</strong>
+                {{ $cliente->email }}
+            </p>
+
+        </section>
+
+        {{-- ERRORES DE VALIDACIÓN --}}
+        @if ($errors->any())
+
+            <div class="mb-6 rounded-lg bg-red-100 p-4 text-red-700">
+
+                @foreach ($errors->all() as $error)
+
+                    <p>
+                        {{ $error }}
+                    </p>
+
+                @endforeach
+
+            </div>
+
+        @endif
+
+        {{-- FORMULARIO DE CONFIRMACIÓN DE COMPRA --}}
+        <form method="POST"
+              action="{{ route('confirmar') }}"
+              class="grid gap-5 md:grid-cols-2">
+
+            {{-- PROTECCIÓN CSRF --}}
             @csrf
 
+            {{-- IDENTIFICADOR DE LA FUNCIÓN --}}
+            <input type="hidden"
+                   name="funcion_id"
+                   value="{{ $funcion->id }}">
 
-            {{-- ID de la función seleccionada --}}
-            <input
-                type="hidden"
-                name="funcion_id"
-                value="{{ $funcion->id }}"
-            >
-
-
-            {{-- Asientos elegidos --}}
+            {{-- ASIENTOS SELECCIONADOS --}}
             @foreach ($asientos as $asiento)
 
-                <input
-                    type="hidden"
-                    name="asientos[]"
-                    value="{{ $asiento }}"
-                >
+                <input type="hidden"
+                       name="asientos[]"
+                       value="{{ $asiento }}">
 
             @endforeach
 
-
-            {{-- ==================================== --}}
-            {{-- 5. MÉTODOS DE PAGO                   --}}
-            {{-- ==================================== --}}
-
+            {{-- MÉTODOS DE PAGO --}}
             <section class="rounded-lg bg-white p-6 shadow-md">
 
                 <h2 class="mb-5 text-xl font-bold text-petroleo">
                     Método de pago
                 </h2>
 
+                {{-- Valores compatibles con el campo metodo_pago de MySQL. --}}
 
-                {{-- Yape / Plin --}}
+                {{-- YAPE --}}
                 <label class="mb-3 block rounded-lg border p-4">
 
-                    <input
-                        type="radio"
-                        name="metodo_pago"
-                        value="yape"
-                        required
-                    >
+                    <input type="radio"
+                           name="metodo_pago"
+                           value="yape"
+                           required
+                           @checked(old('metodo_pago') === 'yape')>
 
-                    Yape / Plin (demostración)
+                    Yape
 
                 </label>
 
-
-                {{-- Tarjeta --}}
+                {{-- PLIN --}}
                 <label class="mb-3 block rounded-lg border p-4">
 
-                    <input
-                        type="radio"
-                        name="metodo_pago"
-                        value="tarjeta"
-                    >
+                    <input type="radio"
+                           name="metodo_pago"
+                           value="plin"
+                           @checked(old('metodo_pago') === 'plin')>
 
-                    Tarjeta de débito o crédito (demostración)
+                    Plin
 
                 </label>
 
-
-                {{-- Pago en boletería --}}
+                {{-- TARJETA --}}
                 <label class="block rounded-lg border p-4">
 
-                    <input
-                        type="radio"
-                        name="metodo_pago"
-                        value="boleteria"
-                    >
+                    <input type="radio"
+                           name="metodo_pago"
+                           value="tarjeta"
+                           @checked(old('metodo_pago') === 'tarjeta')>
 
-                    Pago en boletería (demostración)
+                    Tarjeta de débito o crédito
 
                 </label>
 
-
-                {{-- Aviso sobre pagos de demostración --}}
+                {{-- INFORMACIÓN DEL PAGO --}}
                 <p class="mt-4 text-sm text-gray-600">
-                    Esta pantalla no procesa pagos reales
-                    ni solicita datos de tarjetas.
+                    No se procesa dinero real ni se solicitan datos de tarjetas.
                 </p>
-
-
-                {{-- Mensajes de validación --}}
-                @if ($errors->any())
-
-                    <p class="mt-4 text-red-600">
-                        Verifica la selección del medio de pago.
-                    </p>
-
-                @endif
 
             </section>
 
-
-            {{-- ==================================== --}}
-            {{-- 6. RESUMEN FINAL                     --}}
-            {{-- ==================================== --}}
-
+            {{-- RESUMEN FINAL --}}
             <section class="rounded-lg bg-white p-6 shadow-md">
 
                 <h2 class="mb-5 text-xl font-bold text-petroleo">
                     Resumen final
                 </h2>
 
-
-                {{-- Nombre de la película --}}
+                {{-- PELÍCULA --}}
                 <p class="mb-2">
-
                     <strong>Película:</strong>
                     {{ $funcion->pelicula->titulo }}
-
                 </p>
 
-
-                {{-- Fecha de la función --}}
+                {{-- FECHA --}}
                 <p class="mb-2">
-
                     <strong>Fecha:</strong>
                     {{ $funcion->fecha }}
-
                 </p>
 
-
-                {{-- Asientos seleccionados --}}
+                {{-- HORA --}}
                 <p class="mb-2">
+                    <strong>Hora:</strong>
+                    {{ $funcion->hora_inicio }}
+                </p>
 
+                {{-- SALA --}}
+                <p class="mb-2">
+                    <strong>Sala:</strong>
+                    {{ $funcion->sala->nombre_sala }}
+                </p>
+
+                {{-- ASIENTOS --}}
+                <p class="mb-2">
                     <strong>Asientos:</strong>
                     {{ implode(', ', $asientos) }}
-
                 </p>
 
-
-                {{-- Precio total de entradas --}}
+                {{-- COSTO DE ENTRADAS --}}
                 <p class="mb-2">
-
-                    Entradas:
+                    <strong>Entradas:</strong>
                     S/ {{ number_format($total, 2) }}
-
                 </p>
 
-
-                {{-- Confitería pendiente de integración --}}
+                {{-- CONFITERÍA --}}
                 <p class="mb-3">
                     Confitería: S/ 0.00
                 </p>
 
-
-                {{-- Total final --}}
+                {{-- TOTAL A PAGAR --}}
                 <p class="mb-5 border-t pt-4 text-xl font-bold">
-
-                    Total:
-                    S/ {{ number_format($total, 2) }}
-
+                    Total: S/ {{ number_format($total, 2) }}
                 </p>
 
+                {{-- CONFIRMAR COMPRA --}}
+                <button type="submit"
+                        class="w-full rounded bg-marca px-4 py-3 font-bold text-white">
 
-                {{-- ==================================== --}}
-                {{-- 7. CONFIRMAR DEMOSTRACIÓN           --}}
-                {{-- ==================================== --}}
+                    Confirmar compra simulada
 
-                <button
-                    type="submit"
-                    class="w-full rounded bg-marca px-4 py-3 font-bold text-white"
-                >
-                    Confirmar demostración
                 </button>
 
             </section>

@@ -1,91 +1,203 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| CINETEC - RUTAS WEB
+|--------------------------------------------------------------------------
+|
+| Laboratorio 08: Autenticación y roles con Spatie.
+| Laboratorio 09: Rutas y controladores.
+| Laboratorio 12: Modelos y relaciones Eloquent.
+| Laboratorio 13: CRUD mediante Route::resource().
+|
+*/
+
+// CONTROLADORES ADMINISTRATIVOS
 use App\Http\Controllers\Admin\PeliculaController;
 use App\Http\Controllers\Admin\ProductoConfiteriaController;
+use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Admin\FuncionController;
+
+// CONTROLADOR DE COMPRA DE ENTRADAS
 use App\Http\Controllers\CompraController;
+
+// FACHADAS DE LARAVEL
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
-| ZONA PUBLICA: proceso principal de CineTec (rutas de Piero)
+| 1. RUTAS PÚBLICAS
 |--------------------------------------------------------------------------
+|
+| No requieren iniciar sesión.
+| El visitante puede explorar películas, funciones y asientos.
+|
 */
 
-// 1. Home
+// Página principal de CineTec.
 Route::get('/', [CompraController::class, 'inicio'])
     ->name('inicio');
 
-// 2. Cartelera
+// Cartelera de películas.
 Route::get('/cartelera', [CompraController::class, 'cartelera'])
     ->name('cartelera');
 
-// 3. Seleccionar funcion
+// Funciones disponibles de una película.
 Route::get('/funciones/{pelicula}', [CompraController::class, 'funciones'])
     ->name('funciones');
 
-// 4. Seleccionar asientos
+// Seleccionar asientos de una función.
 Route::get('/asientos/{funcion}', [CompraController::class, 'asientos'])
     ->name('asientos');
 
-// 5. Carrito / resumen de compra
+// Resumen de compra.
 Route::get('/resumen', [CompraController::class, 'resumen'])
     ->name('resumen');
 
-// 6. Pago de demostracion
-Route::get('/pago', [CompraController::class, 'pago'])
-    ->name('pago');
-
-// 7. Confirmacion de compra
-Route::post('/confirmar', [CompraController::class, 'confirmar'])
-    ->name('confirmar');
-
-// 8. Paginas informativas
+// Página informativa Nosotros.
 Route::view('/nosotros', 'nosotros')
     ->name('nosotros');
+// Página pública de Confitería.
+// Diseño informativo sin conexión a compras.
+Route::view('/confiteria', 'confiteria')
+    ->name('confiteria');
 
+// Ruta de prueba del layout.
 Route::view('/prueba-layout', 'prueba-layout');
+
 
 /*
 |--------------------------------------------------------------------------
-| ZONA ADMIN: solo con sesion iniciada y rol Administrador (rutas de Angel)
+| 2. RUTAS DEL PROCESO DE COMPRA
 |--------------------------------------------------------------------------
+|
+| Middleware auth:
+| Solo usuarios autenticados pueden acceder al pago,
+| confirmar una compra o consultar su comprobante.
+|
 */
-Route::middleware(['auth', 'role:Administrador'])
-    ->prefix('admin')
+
+Route::middleware(['auth'])->group(function () {
+
+    // Mostrar formulario de pago.
+    Route::get('/pago', [CompraController::class, 'pago'])
+        ->name('pago');
+
+    // Confirmar y registrar compra.
+    Route::post('/confirmar', [CompraController::class, 'confirmar'])
+        ->name('confirmar');
+
+    // Consultar comprobante de una compra registrada.
+    Route::get('/comprobante/{compra}', [CompraController::class, 'comprobante'])
+        ->whereNumber('compra')
+        ->name('comprobante');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| 3. RUTAS ADMINISTRATIVAS
+|--------------------------------------------------------------------------
+|
+| Requieren:
+| - Usuario autenticado.
+| - Rol Administrador mediante Spatie Permission.
+|
+| Laboratorio 13: Route::resource() genera las rutas
+| index, create, store, show, edit, update y destroy.
+|
+*/
+
+Route::prefix('admin')
     ->name('admin.')
+    ->middleware(['auth', 'role:Administrador'])
     ->group(function () {
 
-        // Administracion de peliculas
-        Route::resource('peliculas', PeliculaController::class);
+        /*
+         * CRUD 1: PELÍCULAS
+         */
+        Route::resource(
+            'peliculas',
+            PeliculaController::class
+        );
 
-        // Administracion de productos de confiteria
-        Route::resource('productos-confiteria', ProductoConfiteriaController::class)
-            ->parameters(['productos-confiteria' => 'productos_confiteria']);
+        /*
+         * CRUD 2: FUNCIONES
+         *
+         * Permite programar películas, salas,
+         * fechas, horarios y precios de entradas.
+         */
+        Route::resource(
+            'funciones',
+            FuncionController::class
+        );
+
+        /*
+         * CRUD COMPLEMENTARIO: USUARIOS
+         *
+         * Gestiona usuarios y roles.
+         */
+        Route::resource(
+            'usuarios',
+            UsuarioController::class
+        );
+
+        /*
+         * REACTIVAR USUARIO
+         *
+         * Actualiza el campo estado a activo.
+         */
+        Route::patch(
+            '/usuarios/{usuario}/activar',
+            [UsuarioController::class, 'activar']
+        )->name('usuarios.activar');
+
+        /*
+         * CRUD DE CONFITERÍA
+         *
+         * Se conserva el módulo existente.
+         * Su desarrollo puede continuar posteriormente.
+         */
+        Route::resource(
+            'productos-confiteria',
+            ProductoConfiteriaController::class
+        )->parameters([
+            'productos-confiteria' => 'productos_confiteria',
+        ]);
+
     });
 
 
-
 /*
 |--------------------------------------------------------------------------
-| REDIRECCIÓN SEGÚN ROL
+| 4. REDIRECCIÓN SEGÚN ROL
 |--------------------------------------------------------------------------
-| Laboratorio 09: rutas
-| Laboratorio 12: modelo User y roles
+|
+| Laboratorio 08: Autenticación con Fortify y Spatie.
+|
+| Administrador -> Panel de películas.
+| Cliente       -> Cartelera.
+|
 */
 
-// Solo los usuarios autenticados pueden acceder.
-Route::middleware('auth')->get('/panel', function () {
+Route::middleware('auth')
+    ->get('/panel', function () {
 
-    // Obtener el usuario que inició sesión.
-    /** @var \App\Models\User $usuario */
-    $usuario = \Illuminate\Support\Facades\Auth::user();
+        /** @var \App\Models\User $usuario */
+        $usuario = Auth::user();
 
-    // El administrador entra al CRUD de películas.
-    if ($usuario->hasRole('Administrador')) {
-        return redirect()->route('admin.peliculas.index');
-    }
+        // Administrador: ingresar al panel administrativo.
+        if ($usuario->hasRole('Administrador')) {
+            return redirect()
+                ->route('admin.peliculas.index');
+        }
 
-    // El cliente entra a la cartelera.
-    return redirect()->route('cartelera');
+        // Cliente: ingresar a la cartelera pública.
+        return redirect()
+            ->route('cartelera');
 
-})->name('panel');
+    })
+    ->name('panel');

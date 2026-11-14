@@ -1,10 +1,4 @@
-
-@extends('layouts.app')
-
-@section('title', 'Nosotros | CineTec')
-
-@section('content')
-
+<x-layout-cinetec>
 <!-- PRESENTACIÓN -->
 <section class="overflow-hidden bg-[#102A36] px-6 py-16 text-white md:px-12 lg:py-24">
 
@@ -457,5 +451,4 @@
     </div>
 
 </section>
-
-@endsection
+</x-layout-cinetec>

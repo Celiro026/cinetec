@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+
 // Spatie: permite asignar y comprobar roles.
 use Spatie\Permission\Traits\HasRoles;
 

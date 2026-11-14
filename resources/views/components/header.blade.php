@@ -25,8 +25,7 @@
             </a>
 
             <!-- Pendiente: crear ruta de Confitería -->
-            <a href="#"
-               class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+            <a href="{{ route('confiteria') }}">
                 Confitería
             </a>
 
