@@ -125,22 +125,19 @@ class CompraController extends Controller
     }
 
 
-
-    // ASIENTOS: todos disponibles temporalmente durante las pruebas.
-
+    // ASIENTOS: consultar butacas ya vendidas para esta función.
     public function asientos(string $funcion): View
-
     {
-
         $funcion = Funcion::with(['pelicula', 'sala'])->findOrFail($funcion);
 
-        // No bloquear asientos ya seleccionados o vendidos durante las pruebas.
-        $ocupados = [];
+        $ocupados = DB::table('detalle_entradas')
+            ->where('funcion_id', $funcion->id)
+            ->whereIn('estado', ['vigente', 'usado'])
+            ->pluck('asiento')
+            ->toArray();
 
         return view('compra.asientos', compact('funcion', 'ocupados'));
-
     }
-
 
 
     // RESUMEN: validar selección y calcular con precio de MySQL.
@@ -423,57 +420,42 @@ class CompraController extends Controller
 
     // Solo validar que los asientos pertenecen a la sala; no bloquear ocupados.
 
+    // Validar que los asientos pertenecen a la sala y estén disponibles.
     private function verificarAsientos(Funcion $funcion, array $asientos): ?string
-
     {
-
         $filas = ['A', 'B', 'C', 'D', 'E', 'F'];
-
         $columnas = [1, 2, 3, 4, 5, 6, 7, 8];
-
         $validos = [];
 
-
-
         foreach ($filas as $indice => $fila) {
-
             if ($indice < $funcion->sala->filas) {
-
                 foreach ($columnas as $columna) {
-
                     if ($columna <= $funcion->sala->columnas) {
-
                         $validos[] = $fila . $columna;
-
                     }
-
                 }
-
             }
-
         }
-
-
 
         foreach ($asientos as $asiento) {
-
             if (!in_array($asiento, $validos, true)) {
-
                 return 'Hay un asiento que no pertenece a esta sala.';
-
             }
-
         }
 
+        $yaOcupados = DB::table('detalle_entradas')
+            ->where('funcion_id', $funcion->id)
+            ->whereIn('estado', ['vigente', 'usado'])
+            ->whereIn('asiento', $asientos)
+            ->pluck('asiento')
+            ->toArray();
 
-
-        // BLOQUEO DESACTIVADO TEMPORALMENTE.
-        // Permitir seleccionar el mismo asiento en compras distintas durante pruebas.
-        // Al habilitar ventas reales, restaurar la verificacion de disponibilidad
-        // tanto al mostrar los asientos como antes de confirmar la compra.
+        if (!empty($yaOcupados)) {
+            $lista = implode(', ', $yaOcupados);
+            return "Los siguientes asientos ya fueron comprados: {$lista}. Por favor selecciona otros.";
+        }
 
         return null;
-
     }
 
 }
