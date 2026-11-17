@@ -74,10 +74,10 @@
                         @if ($pelicula->imagen_poster)
 
                             <img
-                                src="{{ asset('img/peliculas/' . $pelicula->imagen_poster) }}"
-                                alt="{{ $pelicula->titulo }}"
-                                class="h-44 w-full object-cover"
-                            >
+    src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
+    alt="{{ $pelicula->titulo }}"
+    class="aspect-[2/3] w-full object-cover"
+>
 
                         @else
 
@@ -144,10 +144,11 @@
                     @if ($pelicula->imagen_poster)
 
                         <img
-                            src="{{ asset('img/peliculas/' . $pelicula->imagen_poster) }}"
-                            alt="{{ $pelicula->titulo }}"
-                            class="h-64 w-full object-cover"
-                        >
+    src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
+    alt="{{ $pelicula->titulo }}"
+    class="aspect-[2/3] w-full object-cover"
+>
+                        
 
                     @else
 
