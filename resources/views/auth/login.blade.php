@@ -85,10 +85,15 @@
     }
 
     .error {
-        color: #c0392b;
-        font-size: 13px;
-        margin-bottom: 15px;
-    }
+    background: rgba(224, 90, 71, 0.12);
+    border: 1px solid rgba(224, 90, 71, 0.4);
+    border-left: 4px solid #e05a47;
+    color: #9c3a2b;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    } 
 
     button {
         width: 100%;
