@@ -132,13 +132,16 @@
                                     {{-- ASIENTO OCUPADO --}}
                                     @if (in_array($asiento, $ocupados))
 
-                                    <span class="rounded bg-gray-400 px-2 py-2 text-xs text-white cursor-not-allowed" title="Asiento no disponible">
+                                    {{-- Le damos flex, justify-center y un ancho fijo w-14 --}}
+                                    <span class="flex w-14 items-center justify-center rounded bg-gray-400 py-2 text-xs text-white cursor-not-allowed" title="Asiento no disponible">
                                         {{ $columna }}
                                     </span>
 
                                     {{-- ASIENTO DISPONIBLE --}}
                                     @else
-                                    <label class="rounded border border-marca bg-blue-50 px-2 py-2 text-xs text-petroleo cursor-pointer">
+
+                                    {{-- También le damos flex, justify-center y el mismo ancho fijo w-14 --}}
+                                    <label class="flex w-14 items-center justify-center rounded border border-marca bg-blue-50 py-2 text-xs text-petroleo cursor-pointer transition hover:bg-blue-100">
 
                                         <input
                                             type="checkbox"
@@ -148,6 +151,7 @@
                                         {{ $columna }}
 
                                     </label>
+
                                     @endif
                                     @endif
                                     @endforeach
