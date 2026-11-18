@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,9 +19,9 @@
 
         <!-- Botón para contraer o expandir el menú -->
         <button type="button"
-                onclick="toggleSidebar()"
-                class="text-2xl hover:text-[#F28C45]"
-                title="Contraer o expandir menú">
+            onclick="toggleSidebar()"
+            class="text-2xl hover:text-[#F28C45]"
+            title="Contraer o expandir menú">
             ☰
         </button>
 
@@ -36,7 +36,7 @@
 
         <!-- Menú lateral administrativo -->
         <aside id="adminSidebar"
-               class="bg-[#102A36] text-white w-64 shrink-0 flex flex-col transition-all duration-300 overflow-hidden">
+            class="bg-[#102A36] text-white w-64 shrink-0 flex flex-col transition-all duration-300 overflow-hidden">
 
             <nav class="p-6 space-y-3">
 
@@ -46,16 +46,16 @@
 
                 <!-- PELÍCULAS -->
                 <a href="{{ route('admin.peliculas.index') }}"
-                   title="Películas"
-                   class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
+                    title="Películas"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
 
                     <svg class="w-6 h-6 shrink-0"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24">
 
-                        <rect x="3" y="4" width="18" height="16" rx="2"/>
-                        <path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/>
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4" />
                     </svg>
 
                     <span class="sidebar-label">
@@ -69,32 +69,47 @@
                     ===================================================== --}}
 
                 <a href="{{ route('admin.funciones.index') }}"
-                title="Funciones"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
+                    title="Funciones"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
 
                     {{-- Ícono --}}
-                    <span class="text-xl"></span>
+                    {{-- Ícono --}}
+                    <svg class="w-6 h-6 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        viewBox="0 0 24 24">
+
+                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                        <path d="M13 5v2" />
+                        <path d="M13 11v2" />
+                        <path d="M13 17v2" />
+                    </svg>
 
                     {{-- Nombre del módulo --}}
                     <span class="sidebar-label">
                         Funciones
                     </span>
 
+
                 </a>
+
 
 
                 <!-- CONFITERÍA -->
                 <a href="{{ route('admin.productos-confiteria.index') }}"
-                   title="Confitería"
-                   class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
+                    title="Confitería"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
 
                     <svg class="w-6 h-6 shrink-0"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24">
 
-                        <path d="M4 9h16l-2 11H6L4 9Z"/>
-                        <path d="M8 9c0-3 2-5 4-5s4 2 4 5"/>
+                        <path d="M4 9h16l-2 11H6L4 9Z" />
+                        <path d="M8 9c0-3 2-5 4-5s4 2 4 5" />
                     </svg>
 
                     <span class="sidebar-label">
@@ -105,22 +120,22 @@
                 <!-- USUARIOS -->
                 <!-- Laboratorios 09 y 13: enlace al CRUD de usuarios -->
                 <a href="{{ route('admin.usuarios.index') }}"
-                   title="Usuarios"
-                   class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
+                    title="Usuarios"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
 
                     <!-- Icono de usuarios -->
                     <svg class="w-6 h-6 shrink-0"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         viewBox="0 0 24 24">
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        viewBox="0 0 24 24">
 
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                     </svg>
 
                     <span class="sidebar-label">
@@ -139,18 +154,18 @@
                     @csrf
 
                     <button type="submit"
-                            title="Cerrar sesión"
-                            class="w-full flex items-center gap-3 p-3 rounded-lg text-red-300 hover:bg-[#214653] transition">
+                        title="Cerrar sesión"
+                        class="w-full flex items-center gap-3 p-3 rounded-lg text-red-300 hover:bg-[#214653] transition">
 
                         <svg class="w-6 h-6 shrink-0"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.8"
-                             viewBox="0 0 24 24">
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            viewBox="0 0 24 24">
 
-                            <path d="M10 17l5-5-5-5"/>
-                            <path d="M15 12H3"/>
-                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                            <path d="M10 17l5-5-5-5" />
+                            <path d="M15 12H3" />
+                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
                         </svg>
 
                         <span class="sidebar-label whitespace-nowrap">
@@ -191,4 +206,5 @@
     </script>
 
 </body>
+
 </html>

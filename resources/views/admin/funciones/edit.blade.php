@@ -1,5 +1,4 @@
-
-{{-- 
+{{--
     CINETEC - EDITAR FUNCIÓN
 
     GLAB 10: Vistas Blade y Tailwind CSS.
@@ -12,184 +11,184 @@
 
 @section('content')
 
-    {{-- TÍTULO --}}
-    <h2 class="mb-6 text-3xl font-bold text-[#102A36]">
-        Editar función
-    </h2>
+{{-- TÍTULO --}}
+<h2 class="mb-6 text-3xl font-bold text-[#102A36]">
+    Editar función
+</h2>
 
-    {{-- CONTENEDOR PRINCIPAL --}}
-    <div class="max-w-3xl rounded-xl bg-white p-6 shadow">
+{{-- CONTENEDOR PRINCIPAL --}}
+<div class="max-w-3xl rounded-xl bg-white p-6 shadow">
 
-        {{-- MENSAJE DE ERROR --}}
-        @if (session('error'))
-            <div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800">
-                {{ session('error') }}
-            </div>
-        @endif
+    {{-- MENSAJE DE ERROR --}}
+    @if (session('error'))
+    <div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800">
+        {{ session('error') }}
+    </div>
+    @endif
 
-        {{-- ERRORES DE VALIDACIÓN --}}
-        @if ($errors->any())
-            <div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800">
+    {{-- ERRORES DE VALIDACIÓN --}}
+    @if ($errors->any())
+    <div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800">
 
-                <ul class="list-disc pl-5">
+        <ul class="list-disc pl-5">
 
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
 
-                </ul>
-
-            </div>
-        @endif
-
-        {{-- FORMULARIO DE EDICIÓN --}}
-        <form method="POST"
-              action="{{ route('admin.funciones.update', $funcione) }}"
-              class="space-y-5">
-
-            @csrf
-            @method('PUT')
-
-            {{-- SELECCIONAR PELÍCULA --}}
-            <div>
-
-                <label for="pelicula_id"
-                       class="mb-2 block font-semibold">
-                    Película
-                </label>
-
-                <select id="pelicula_id"
-                        name="pelicula_id"
-                        required
-                        class="w-full rounded-lg border p-3">
-
-                    @foreach ($peliculas as $pelicula)
-
-                        <option value="{{ $pelicula->id }}"
-                                @selected(old('pelicula_id', $funcione->pelicula_id) == $pelicula->id)>
-
-                            {{ $pelicula->titulo }}
-                            ({{ $pelicula->duracion }} min)
-
-                        </option>
-
-                    @endforeach
-
-                </select>
-
-            </div>
-
-            {{-- SELECCIONAR SALA --}}
-            <div>
-
-                <label for="sala_id"
-                       class="mb-2 block font-semibold">
-                    Sala
-                </label>
-
-                <select id="sala_id"
-                        name="sala_id"
-                        required
-                        class="w-full rounded-lg border p-3">
-
-                    @foreach ($salas as $sala)
-
-                        <option value="{{ $sala->id }}"
-                                @selected(old('sala_id', $funcione->sala_id) == $sala->id)>
-
-                            {{ $sala->nombre_sala }}
-                            — {{ $sala->tipo_sala }}
-
-                        </option>
-
-                    @endforeach
-
-                </select>
-
-            </div>
-
-            {{-- FECHA Y HORA DE LA FUNCIÓN --}}
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
-                {{-- FECHA --}}
-                <div>
-
-                    <label for="fecha"
-                           class="mb-2 block font-semibold">
-                        Fecha
-                    </label>
-
-                    <input id="fecha"
-                           type="date"
-                           name="fecha"
-                           value="{{ old('fecha', $funcione->fecha) }}"
-                           required
-                           class="w-full rounded-lg border p-3">
-
-                </div>
-
-                {{-- HORA DE INICIO --}}
-                <div>
-
-                    <label for="hora_inicio"
-                           class="mb-2 block font-semibold">
-                        Hora de inicio
-                    </label>
-
-                    <input id="hora_inicio"
-                           type="time"
-                           name="hora_inicio"
-                           value="{{ old('hora_inicio', substr($funcione->hora_inicio, 0, 5)) }}"
-                           required
-                           class="w-full rounded-lg border p-3">
-
-                </div>
-
-            </div>
-
-            {{-- PRECIO DE ENTRADA --}}
-            <div>
-
-                <label for="precio_entrada"
-                       class="mb-2 block font-semibold">
-                    Precio de entrada (S/)
-                </label>
-
-                <input id="precio_entrada"
-                       type="number"
-                       min="0.01"
-                       max="999999.99"
-                       step="0.01"
-                       name="precio_entrada"
-                       value="{{ old('precio_entrada', $funcione->precio_entrada) }}"
-                       required
-                       class="w-full rounded-lg border p-3">
-
-            </div>
-
-            {{-- INFORMACIÓN SOBRE LAS RESTRICCIONES --}}
-            <p class="text-sm text-gray-500">
-                No se permite editar funciones canceladas o con entradas vendidas.
-                La hora de fin se calcula automáticamente.
-            </p>
-
-            {{-- BOTONES --}}
-            <div class="flex flex-wrap gap-3 pt-4">
-
-                <button type="submit"
-                        class="rounded-lg bg-[#F28C45] px-6 py-3 font-semibold text-white hover:bg-[#E67832]">
-                    Guardar cambios
-                </button>
-
-                <a href="{{ route('admin.funciones.index') }}"
-                   class="rounded-lg bg-[#214653] px-6 py-3 text-white hover:bg-[#102A36]">
-                    Volver
-                </a>
-
-            </div>
-
-        </form>
+        </ul>
 
     </div>
+    @endif
+
+    {{-- FORMULARIO DE EDICIÓN --}}
+    <form method="POST"
+        action="{{ route('admin.funciones.update', $funcion) }}"
+        class="space-y-5">
+
+        @csrf
+        @method('PUT')
+
+        {{-- SELECCIONAR PELÍCULA --}}
+        <div>
+
+            <label for="pelicula_id"
+                class="mb-2 block font-semibold">
+                Película
+            </label>
+
+            <select id="pelicula_id"
+                name="pelicula_id"
+                required
+                class="w-full rounded-lg border p-3">
+
+                @foreach ($peliculas as $pelicula)
+
+                <option value="{{ $pelicula->id }}"
+                    @selected(old('pelicula_id', $funcion->pelicula_id) == $pelicula->id)>
+
+                    {{ $pelicula->titulo }}
+                    ({{ $pelicula->duracion }} min)
+
+                </option>
+
+                @endforeach
+
+            </select>
+
+        </div>
+
+        {{-- SELECCIONAR SALA --}}
+        <div>
+
+            <label for="sala_id"
+                class="mb-2 block font-semibold">
+                Sala
+            </label>
+
+            <select id="sala_id"
+                name="sala_id"
+                required
+                class="w-full rounded-lg border p-3">
+
+                @foreach ($salas as $sala)
+
+                <option value="{{ $sala->id }}"
+                    @selected(old('sala_id', $funcion->sala_id) == $sala->id)>
+
+                    {{ $sala->nombre_sala }}
+                    — {{ $sala->tipo_sala }}
+
+                </option>
+
+                @endforeach
+
+            </select>
+
+        </div>
+
+        {{-- FECHA Y HORA DE LA FUNCIÓN --}}
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+            {{-- FECHA --}}
+            <div>
+
+                <label for="fecha"
+                    class="mb-2 block font-semibold">
+                    Fecha
+                </label>
+
+                <input id="fecha"
+                    type="date"
+                    name="fecha"
+                    value="{{ old('fecha', $funcion->fecha) }}"
+                    required
+                    class="w-full rounded-lg border p-3">
+
+            </div>
+
+            {{-- HORA DE INICIO --}}
+            <div>
+
+                <label for="hora_inicio"
+                    class="mb-2 block font-semibold">
+                    Hora de inicio
+                </label>
+
+                <input id="hora_inicio"
+                    type="time"
+                    name="hora_inicio"
+                    value="{{ old('hora_inicio', substr($funcion->hora_inicio, 0, 5)) }}"
+                    required
+                    class="w-full rounded-lg border p-3">
+
+            </div>
+
+        </div>
+
+        {{-- PRECIO DE ENTRADA --}}
+        <div>
+
+            <label for="precio_entrada"
+                class="mb-2 block font-semibold">
+                Precio de entrada (S/)
+            </label>
+
+            <input id="precio_entrada"
+                type="number"
+                min="0.01"
+                max="999999.99"
+                step="0.01"
+                name="precio_entrada"
+                value="{{ old('precio_entrada', $funcion->precio_entrada) }}"
+                required
+                class="w-full rounded-lg border p-3">
+
+        </div>
+
+        {{-- INFORMACIÓN SOBRE LAS RESTRICCIONES --}}
+        <p class="text-sm text-gray-500">
+            No se permite editar funciones canceladas o con entradas vendidas.
+            La hora de fin se calcula automáticamente.
+        </p>
+
+        {{-- BOTONES --}}
+        <div class="flex flex-wrap gap-3 pt-4">
+
+            <button type="submit"
+                class="rounded-lg bg-[#F28C45] px-6 py-3 font-semibold text-white hover:bg-[#E67832]">
+                Guardar cambios
+            </button>
+
+            <a href="{{ route('admin.funciones.index') }}"
+                class="rounded-lg bg-[#214653] px-6 py-3 text-white hover:bg-[#102A36]">
+                Volver
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
 
 @endsection

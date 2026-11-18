@@ -41,9 +41,9 @@ class FuncionController extends Controller
             // Buscar por título de película.
             ->when(
                 $buscar !== '',
-                fn ($query) => $query->whereHas(
+                fn($query) => $query->whereHas(
                     'pelicula',
-                    fn ($sub) => $sub->where(
+                    fn($sub) => $sub->where(
                         'titulo',
                         'like',
                         "%{$buscar}%"
@@ -54,7 +54,7 @@ class FuncionController extends Controller
             // Filtrar funciones activas o canceladas.
             ->when(
                 in_array($estado, ['activa', 'cancelada'], true),
-                fn ($query) => $query->where('estado', $estado)
+                fn($query) => $query->where('estado', $estado)
             )
 
             // Ordenar por fecha y hora.
@@ -104,6 +104,9 @@ class FuncionController extends Controller
         // Validar los datos del formulario.
         $datos = $this->validar($request);
 
+        // CORRECCIÓN: Evitar registrar una hora que ya pasó el mismo día.
+        $this->validarHoraFutura($datos['fecha'], $datos['hora_inicio']);
+
         // Comprobar disponibilidad de la sala.
         $this->comprobarDisponibilidad($datos);
 
@@ -127,19 +130,19 @@ class FuncionController extends Controller
      *
      * Método show del CRUD.
      */
-    public function show(Funcion $funcione): View
+    public function show(Funcion $funcion): View
     {
         // Cargar las relaciones con película y sala.
-        $funcione->load(['pelicula', 'sala']);
+        $funcion->load(['pelicula', 'sala']);
 
         // Consultar la cantidad de entradas registradas.
         $entradasVendidas = DB::table('detalle_entradas')
-            ->where('funcion_id', $funcione->id)
+            ->where('funcion_id', $funcion->id)
             ->count();
 
         return view(
             'admin.funciones.show',
-            compact('funcione', 'entradasVendidas')
+            compact('funcion', 'entradasVendidas')
         );
     }
 
@@ -148,19 +151,23 @@ class FuncionController extends Controller
      *
      * Método edit del CRUD.
      */
-    public function edit(Funcion $funcione): View
+    public function edit(Funcion $funcion): View
     {
-        // Obtener películas disponibles para selección.
-        $peliculas = Pelicula::orderBy('titulo')
+        // CORRECCIÓN: Obtener películas activas o la que ya tiene asignada.
+        $peliculas = Pelicula::where('estado', 'activa')
+            ->orWhere('id', $funcion->pelicula_id)
+            ->orderBy('titulo')
             ->get();
 
-        // Obtener salas disponibles para selección.
-        $salas = Sala::orderBy('nombre_sala')
+        // CORRECCIÓN: Obtener salas activas o la que ya tiene asignada.
+        $salas = Sala::where('estado', 'activa')
+            ->orWhere('id', $funcion->sala_id)
+            ->orderBy('nombre_sala')
             ->get();
 
         return view(
             'admin.funciones.edit',
-            compact('funcione', 'peliculas', 'salas')
+            compact('funcion', 'peliculas', 'salas')
         );
     }
 
@@ -171,11 +178,11 @@ class FuncionController extends Controller
      */
     public function update(
         Request $request,
-        Funcion $funcione
+        Funcion $funcion
     ): RedirectResponse {
 
         // Impedir cambios si existen entradas registradas.
-        if ($this->tieneEntradas($funcione)) {
+        if ($this->tieneEntradas($funcion)) {
 
             return back()->with(
                 'error',
@@ -186,8 +193,11 @@ class FuncionController extends Controller
         // Validar los datos enviados.
         $datos = $this->validar($request);
 
+        // CORRECCIÓN: Evitar actualizar a una hora que ya pasó el mismo día.
+        $this->validarHoraFutura($datos['fecha'], $datos['hora_inicio']);
+
         // Impedir modificar una función cancelada.
-        if ($funcione->estado === 'cancelada') {
+        if ($funcion->estado === 'cancelada') {
 
             return back()->with(
                 'error',
@@ -199,11 +209,11 @@ class FuncionController extends Controller
         // Se excluye la función que estamos editando.
         $this->comprobarDisponibilidad(
             $datos,
-            $funcione->id
+            $funcion->id
         );
 
         // Actualizar los campos mediante Eloquent.
-        $funcione->update([
+        $funcion->update([
             ...$datos,
             'hora_fin' => $this->calcularFin($datos),
         ]);
@@ -222,10 +232,10 @@ class FuncionController extends Controller
      * Método destroy del CRUD.
      * Se realiza cancelación lógica, no eliminación física.
      */
-    public function destroy(Funcion $funcione): RedirectResponse
+    public function destroy(Funcion $funcion): RedirectResponse
     {
         // Verificar si existen entradas registradas.
-        if ($this->tieneEntradas($funcione)) {
+        if ($this->tieneEntradas($funcion)) {
 
             return back()->with(
                 'error',
@@ -234,7 +244,7 @@ class FuncionController extends Controller
         }
 
         // Verificar si ya se encuentra cancelada.
-        if ($funcione->estado === 'cancelada') {
+        if ($funcion->estado === 'cancelada') {
 
             return back()->with(
                 'error',
@@ -243,7 +253,7 @@ class FuncionController extends Controller
         }
 
         // Cancelar sin eliminar el registro de MySQL.
-        $funcione->update([
+        $funcion->update([
             'estado' => 'cancelada',
         ]);
 
@@ -304,11 +314,28 @@ class FuncionController extends Controller
 
             // Mensajes personalizados.
             'fecha.after_or_equal' =>
-                'La fecha debe ser hoy o posterior.',
+            'La fecha debe ser hoy o posterior.',
 
             'hora_inicio.date_format' =>
-                'Selecciona una hora válida (HH:MM).',
+            'Selecciona una hora válida (HH:MM).',
         ]);
+    }
+
+    /**
+     * CORRECCIÓN: VALIDAR HORA FUTURA
+     *
+     * Evita que se programen funciones en horas que ya pasaron
+     * si la fecha elegida es la de hoy.
+     */
+    private function validarHoraFutura(string $fecha, string $horaInicio): void
+    {
+        $fechaHoraEstreno = Carbon::parse($fecha . ' ' . $horaInicio);
+
+        if ($fechaHoraEstreno->isPast()) {
+            throw ValidationException::withMessages([
+                'hora_inicio' => 'No puedes programar una función en una hora que ya pasó.',
+            ]);
+        }
     }
 
     /**
@@ -335,17 +362,9 @@ class FuncionController extends Controller
             (int) $pelicula->duracion
         );
 
-        // Impedir funciones que terminen después de medianoche.
-        if (
-            $fin->toDateString() !==
-            $inicio->toDateString()
-        ) {
-
-            throw ValidationException::withMessages([
-                'hora_inicio' =>
-                    'La función no puede terminar después de medianoche.',
-            ]);
-        }
+        // CORRECCIÓN: Se eliminó el bloque que impedía 
+        // terminar después de medianoche, ya que un cine
+        // real tiene funciones de trasnoche.
 
         // Devolver la hora calculada.
         return $fin->format('H:i:s');
@@ -374,6 +393,11 @@ class FuncionController extends Controller
             $this->calcularFin($datos)
         );
 
+        // CORRECCIÓN: Ajuste por si la función cruza la medianoche
+        if ($finNuevo->lt($inicioNuevo)) {
+            $finNuevo->addDay();
+        }
+
         // Consultar película y sala.
         $pelicula = Pelicula::findOrFail(
             $datos['pelicula_id']
@@ -391,7 +415,7 @@ class FuncionController extends Controller
 
             throw ValidationException::withMessages([
                 'sala_id' =>
-                    'La película y la sala deben estar activas.',
+                'La película y la sala deben estar activas.',
             ]);
         }
 
@@ -407,7 +431,7 @@ class FuncionController extends Controller
             // Excluir la función actual durante la edición.
             ->when(
                 $exceptoId !== null,
-                fn ($q) => $q->where(
+                fn($q) => $q->where(
                     'id',
                     '!=',
                     $exceptoId
@@ -435,15 +459,25 @@ class FuncionController extends Controller
                     )
                 );
 
-            // Detectar superposición de horarios.
+            // CORRECCIÓN: Ajuste si la función existente cruzó la medianoche
+            if ($finActual->lt($inicioActual)) {
+                $finActual->addDay();
+            }
+
+            // CORRECCIÓN: Tiempo de limpieza (20 minutos)
+            $tiempoLimpieza = 20;
+            $finActualConLimpieza = $finActual->copy()->addMinutes($tiempoLimpieza);
+            $finNuevoConLimpieza = $finNuevo->copy()->addMinutes($tiempoLimpieza);
+
+            // Detectar superposición de horarios (con la limpieza incluida).
             if (
-                $inicioNuevo->lt($finActual) &&
-                $finNuevo->gt($inicioActual)
+                $inicioNuevo->lt($finActualConLimpieza) &&
+                $finNuevoConLimpieza->gt($inicioActual)
             ) {
 
                 throw ValidationException::withMessages([
                     'hora_inicio' =>
-                        'La sala ya tiene otra función en ese horario.',
+                    'Cruce de horarios. La sala necesita 20 min de limpieza entre funciones.',
                 ]);
             }
         }

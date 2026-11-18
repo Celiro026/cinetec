@@ -1,4 +1,3 @@
-
 @extends('layouts.admin.app')
 
 @section('title', 'Registrar producto')
@@ -8,7 +7,7 @@
 <div class="mb-6">
 
     <a href="{{ route('admin.productos-confiteria.index') }}"
-       class="text-[#214653] hover:text-[#0F9BA8] transition">
+        class="text-[#214653] hover:text-[#0F9BA8] transition">
         ← Volver a productos
     </a>
 
@@ -24,9 +23,20 @@
 
 <div class="bg-white rounded-xl shadow p-6">
 
+    {{-- CORRECCIÓN: Mostrar errores de validación si ocurren --}}
+    @if ($errors->any())
+    <div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800">
+        <ul class="list-disc pl-5">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
     <form action="{{ route('admin.productos-confiteria.store') }}"
-          method="POST"
-          enctype="multipart/form-data">
+        method="POST"
+        enctype="multipart/form-data">
 
         @csrf
 
@@ -38,10 +48,10 @@
                 </label>
 
                 <input type="text"
-                       name="nombre"
-                       value="{{ old('nombre') }}"
-                       required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                    name="nombre"
+                    value="{{ old('nombre') }}"
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
             </div>
 
             <div>
@@ -49,11 +59,36 @@
                     Categoría
                 </label>
 
-                <input type="text"
-                       name="categoria"
-                       value="{{ old('categoria') }}"
-                       required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                {{-- CORRECCIÓN: Cambiado a select con opciones predefinidas --}}
+                <select name="categoria"
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                    <option value="">
+                        Seleccione una categoría
+                    </option>
+
+                    <option value="Canchita" {{ old('categoria') == 'Canchita' ? 'selected' : '' }}>
+                        Canchita
+                    </option>
+
+                    <option value="Bebidas" {{ old('categoria') == 'Bebidas' ? 'selected' : '' }}>
+                        Bebidas
+                    </option>
+
+                    <option value="Combos" {{ old('categoria') == 'Combos' ? 'selected' : '' }}>
+                        Combos
+                    </option>
+
+                    <option value="Dulces" {{ old('categoria') == 'Dulces' ? 'selected' : '' }}>
+                        Dulces
+                    </option>
+
+                    <option value="Snacks" {{ old('categoria') == 'Snacks' ? 'selected' : '' }}>
+                        Snacks
+                    </option>
+
+                </select>
             </div>
 
             <div>
@@ -62,12 +97,12 @@
                 </label>
 
                 <input type="number"
-                       name="precio"
-                       value="{{ old('precio') }}"
-                       step="0.01"
-                       min="0"
-                       required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                    name="precio"
+                    value="{{ old('precio') }}"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
             </div>
 
             <div>
@@ -76,11 +111,11 @@
                 </label>
 
                 <input type="number"
-                       name="stock"
-                       value="{{ old('stock', 100) }}"
-                       min="0"
-                       required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                    name="stock"
+                    value="{{ old('stock', 100) }}"
+                    min="0"
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
             </div>
 
             <div>
@@ -89,11 +124,11 @@
                 </label>
 
                 <input type="number"
-                       name="stock_minimo"
-                       value="{{ old('stock_minimo', 10) }}"
-                       min="0"
-                       required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                    name="stock_minimo"
+                    value="{{ old('stock_minimo', 10) }}"
+                    min="0"
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
             </div>
 
             <div>
@@ -102,8 +137,8 @@
                 </label>
 
                 <select name="estado"
-                        required
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
 
                     <option value="activo" {{ old('estado', 'activo') == 'activo' ? 'selected' : '' }}>
                         Activo
@@ -123,9 +158,9 @@
                 </label>
 
                 <input type="file"
-                       name="imagen"
-                       accept="image/*"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                    name="imagen"
+                    accept="image/*"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2">
 
                 <p class="text-gray-500 text-sm mt-2">
                     Selecciona una imagen para el producto.
@@ -138,12 +173,13 @@
         <div class="flex gap-3 mt-8 pt-6 border-t">
 
             <button type="submit"
-                    class="bg-[#F28C45] hover:bg-[#E67832] text-white px-6 py-2 rounded-lg transition">
+                class="bg-[#F28C45] hover:bg-[#E67832] text-white px-6 py-2 rounded-lg transition">
                 Guardar producto
             </button>
 
+            {{-- CORRECCIÓN: Color estandarizado con la paleta del sistema --}}
             <a href="{{ route('admin.productos-confiteria.index') }}"
-               class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg transition">
+                class="bg-[#214653] hover:bg-[#102A36] text-white px-6 py-2 rounded-lg transition">
                 Cancelar
             </a>
 
