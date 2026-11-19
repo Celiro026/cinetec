@@ -1,180 +1,266 @@
 
-{{-- LABORATORIO 10: Vista Blade y estilos de CineTec --}}
-{{-- LABORATORIO 12: Información obtenida mediante Eloquent --}}
-{{-- LABORATORIO 13: Formulario GET para continuar al pago --}}
-
 <x-layout-cinetec>
 
-    {{-- ============================================ --}}
-    {{-- 1. ENCABEZADO DE LA PÁGINA                    --}}
-    {{-- ============================================ --}}
-
-    <header class="bg-marca px-6 py-6 text-white">
-
+    {{-- ENCABEZADO DEL CARRITO --}}
+    <header class="bg-[#102A36] px-6 py-7 text-white">
         <div class="mx-auto max-w-6xl">
-
             <h1 class="text-3xl font-bold">
                 Mi carrito
             </h1>
-
-            <p>
-                Revisa tus entradas antes de continuar.
+            <p class="mt-1 text-sm text-gray-300">
+                Revisa los detalles de tu compra antes de continuar.
             </p>
-
         </div>
-
     </header>
 
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
 
-    {{-- ============================================ --}}
-    {{-- 2. CONTENIDO PRINCIPAL                        --}}
-    {{-- ============================================ --}}
+        {{-- MENSAJE DE CONFIRMACIÓN --}}
+        @if (session('success'))
+            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+                {{ session('success') }}
+            </div>
+        @endif
 
-    <main class="mx-auto max-w-6xl px-6 py-8">
+        <div class="grid items-start gap-6 lg:grid-cols-3">
 
+            {{-- DETALLE DE LA COMPRA --}}
+            <section class="space-y-6 lg:col-span-2">
 
-        {{-- ======================================== --}}
-        {{-- 3. INDICADOR DE PROGRESO                 --}}
-        {{-- ETAPA ACTUAL: CARRITO                    --}}
-        {{-- ======================================== --}}
+                {{-- PELÍCULA Y ENTRADAS --}}
+                <div class="rounded-2xl bg-white p-6 shadow-md">
 
-        <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
+                    <div class="mb-5 flex items-center justify-between">
+                        <h2 class="text-xl font-bold text-[#102A36]">
+                            Resumen de compra
+                        </h2>
 
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                1. Película y función
-            </span>
+                        <span class="rounded-full bg-[#102A36]/10 px-3 py-1 text-xs font-semibold text-[#102A36]">
+                            Entradas
+                        </span>
+                    </div>
 
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                2. Asientos
-            </span>
+                    <h3 class="text-lg font-bold text-[#102A36]">
+                        {{ $funcion->pelicula->titulo }}
+                    </h3>
 
-            <span class="rounded-full bg-marca px-4 py-2 text-white shadow-sm">
-                3. Carrito
-            </span>
+                    <div class="mt-4 space-y-2 text-sm text-gray-600">
 
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                4. Pago
-            </span>
+                        <p>
+                            <span class="font-semibold text-[#214653]">Fecha:</span>
+                            {{ $funcion->fecha }}
+                        </p>
 
-        </div>
+                        <p>
+                            <span class="font-semibold text-[#214653]">Hora:</span>
+                            {{ $funcion->hora_inicio }}
+                        </p>
 
+                        <p>
+                            <span class="font-semibold text-[#214653]">Sala:</span>
+                            {{ $funcion->sala->nombre_sala }}
+                        </p>
 
-        {{-- ======================================== --}}
-        {{-- 4. DISTRIBUCIÓN DE LA PÁGINA             --}}
-        {{-- ======================================== --}}
+                        <p>
+                            <span class="font-semibold text-[#214653]">Asientos:</span>
+                            {{ implode(', ', $asientos) }}
+                        </p>
 
-        <div class="grid gap-5 md:grid-cols-3">
+                        <p>
+                            <span class="font-semibold text-[#214653]">Cantidad:</span>
+                            {{ $cantidad }} entrada(s)
+                        </p>
 
+                    </div>
 
-            {{-- ==================================== --}}
-            {{-- 5. RESUMEN DE COMPRA                 --}}
-            {{-- ==================================== --}}
+                    <div class="mt-5 flex items-center justify-between gap-3 border-t border-gray-200 pt-4">
 
-            <section class="rounded-lg bg-white p-6 shadow-md md:col-span-2">
+                        <div>
+                            <p class="font-semibold text-[#102A36]">
+                                Entradas de cine
+                            </p>
 
-                <h2 class="mb-5 text-xl font-bold text-petroleo">
-                    Resumen de compra
-                </h2>
+                            <p class="text-sm text-gray-500">
+                                {{ $cantidad }} × S/
+                                {{ number_format((float) $funcion->precio_entrada, 2) }}
+                            </p>
+                        </div>
 
+                        <p class="font-bold text-[#102A36]">
+                            S/ {{ number_format($totalEntradas, 2) }}
+                        </p>
 
-                {{-- Película seleccionada --}}
-                <p class="font-bold">
-                    {{ $funcion->pelicula->titulo }}
-                </p>
+                    </div>
 
+                </div>
 
-                {{-- Fecha, horario y sala --}}
-                <p class="text-sm text-gray-600">
+                {{-- PRODUCTOS DE CONFITERÍA --}}
+                <div class="rounded-2xl bg-white p-6 shadow-md">
 
-                    {{ $funcion->fecha }}
-                    ·
-                    {{ $funcion->hora_inicio }}
-                    ·
-                    {{ $funcion->sala->nombre_sala }}
+                    <div class="mb-5 flex items-center justify-between">
 
-                </p>
+                        <h2 class="text-xl font-bold text-[#102A36]">
+                            Productos de confitería
+                        </h2>
 
+                        <span class="rounded-full bg-[#F28C45]/15 px-3 py-1 text-xs font-semibold text-[#C66A28]">
+                            Confitería
+                        </span>
 
-                {{-- Asientos seleccionados --}}
-                <p class="text-sm text-gray-600">
+                    </div>
 
-                    Asientos:
-                    {{ implode(', ', $asientos) }}
+                    @forelse ($productosConfiteria as $producto)
 
-                </p>
+                        <div class="flex flex-col gap-4 border-b border-gray-100 py-4 last:border-b-0 sm:flex-row sm:items-center">
 
+                            {{-- IMAGEN DEL PRODUCTO --}}
+                            <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F6F4EF] p-2">
 
-                {{-- Cantidad de entradas y precio unitario --}}
-                <p class="text-sm text-gray-600">
+                                @if ($producto->imagen)
 
-                    {{ $cantidad }} entrada(s)
-                    ×
-                    S/ {{ number_format($funcion->precio_entrada, 2) }}
+                                    <img
+                                        src="{{ asset('storage/' . $producto->imagen) }}"
+                                        alt="{{ $producto->nombre }}"
+                                        class="h-full w-full object-contain"
+                                    >
 
-                </p>
+                                @else
 
+                                    <span class="text-3xl">🍿</span>
 
-                {{-- Confitería pendiente de integración --}}
-                <p class="mt-5 text-sm text-gray-600">
-                    Confitería: todavía no integrada.
-                </p>
+                                @endif
+
+                            </div>
+
+                            {{-- INFORMACIÓN DEL PRODUCTO --}}
+                            <div class="flex-1">
+
+                                <h3 class="font-bold text-[#102A36]">
+                                    {{ $producto->nombre }}
+                                </h3>
+
+                                <p class="mt-1 text-sm text-gray-500">
+                                    {{ $producto->categoria }}
+                                </p>
+
+                                <p class="mt-1 text-sm text-gray-600">
+                                    Cantidad:
+                                    {{ $producto->cantidad_seleccionada }}
+                                </p>
+
+                                <p class="text-sm text-gray-500">
+                                    Precio unitario:
+                                    S/ {{ number_format((float) $producto->precio, 2) }}
+                                </p>
+
+                            </div>
+
+                            {{-- SUBTOTAL DEL PRODUCTO --}}
+                            <div class="sm:text-right">
+
+                                <p class="text-xs text-gray-500">
+                                    Subtotal
+                                </p>
+
+                                <p class="text-lg font-bold text-[#102A36]">
+                                    S/ {{ number_format($producto->subtotal, 2) }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    @empty
+
+                        <div class="rounded-xl bg-[#F6F4EF] px-5 py-8 text-center">
+
+                            <div class="mb-3 text-4xl">
+                                🍿
+                            </div>
+
+                            <h3 class="font-semibold text-[#102A36]">
+                                No agregaste productos de confitería
+                            </h3>
+
+                            <p class="mt-2 text-sm text-gray-500">
+                                Puedes continuar solamente con tus entradas.
+                            </p>
+
+                        </div>
+
+                    @endforelse
+
+                </div>
 
             </section>
 
+            {{-- DETALLE DEL PAGO --}}
+            <aside class="rounded-2xl bg-white p-6 shadow-md lg:sticky lg:top-6">
 
-            {{-- ==================================== --}}
-            {{-- 6. TOTAL DE LA COMPRA                --}}
-            {{-- ==================================== --}}
-
-            <aside class="rounded-lg bg-white p-6 shadow-md">
-
-                <h2 class="mb-5 text-xl font-bold text-petroleo">
-                    Total
+                <h2 class="mb-6 text-xl font-bold text-[#102A36]">
+                    Detalle del pago
                 </h2>
 
+                <div class="space-y-4">
 
-                {{-- Importe total de las entradas --}}
-                <p class="mb-2">
+                    {{-- TOTAL DE ENTRADAS --}}
+                    <div class="flex justify-between gap-3 text-sm">
 
-                    Entradas:
-                    S/ {{ number_format($total, 2) }}
+                        <span class="text-gray-600">
+                            Entradas ({{ $cantidad }})
+                        </span>
 
-                </p>
+                        <span class="font-semibold text-[#102A36]">
+                            S/ {{ number_format($totalEntradas, 2) }}
+                        </span>
 
+                    </div>
 
-                {{-- Importe de confitería --}}
-                <p class="mb-2">
-                    Confitería: S/ 0.00
-                </p>
+                    {{-- TOTAL DE CONFITERÍA --}}
+                    <div class="flex justify-between gap-3 text-sm">
 
+                        <span class="text-gray-600">
+                            Confitería
+                        </span>
 
-                {{-- Total final --}}
-                <p class="mb-5 border-t pt-3 text-xl font-bold">
+                        <span class="font-semibold text-[#102A36]">
+                            S/ {{ number_format($totalConfiteria, 2) }}
+                        </span>
 
-                    Total:
-                    S/ {{ number_format($total, 2) }}
+                    </div>
 
-                </p>
+                    {{-- TOTAL GENERAL --}}
+                    <div class="border-t border-gray-200 pt-4">
 
+                        <div class="flex items-center justify-between gap-3">
 
-                {{-- ==================================== --}}
-                {{-- 7. FORMULARIO PARA IR AL PAGO       --}}
-                {{-- ==================================== --}}
+                            <span class="text-lg font-bold text-[#102A36]">
+                                Total
+                            </span>
 
+                            <span class="text-2xl font-extrabold text-[#102A36]">
+                                S/ {{ number_format($total, 2) }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- CONTINUAR AL PAGO --}}
                 <form
                     method="GET"
                     action="{{ route('pago') }}"
+                    class="mt-7"
                 >
 
-                    {{-- ID de la función --}}
                     <input
                         type="hidden"
                         name="funcion_id"
                         value="{{ $funcion->id }}"
                     >
 
-
-                    {{-- Envía los asientos seleccionados --}}
                     @foreach ($asientos as $asiento)
 
                         <input
@@ -185,25 +271,45 @@
 
                     @endforeach
 
-
-                    {{-- Botón para continuar --}}
                     <button
                         type="submit"
-                        class="w-full rounded bg-marca px-4 py-3 font-bold text-white"
+                        class="w-full rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#E67832] hover:shadow-md"
                     >
                         Continuar compra
                     </button>
 
                 </form>
 
-
-                {{-- Regresa a la cartelera --}}
+                {{-- SEGUIR VIENDO PELÍCULAS --}}
                 <a
                     href="{{ route('cartelera') }}"
-                    class="mt-3 block rounded border border-marca px-4 py-3 text-center font-bold text-marca"
+                    class="mt-3 block w-full rounded-xl border-2 border-[#102A36] px-4 py-3 text-center font-bold text-[#102A36] transition duration-300 hover:bg-[#102A36] hover:text-white"
                 >
                     Seguir viendo películas
                 </a>
+
+                {{-- CANCELAR COMPRA --}}
+                <form
+                    method="POST"
+                    action="{{ route('carrito.cancelar') }}"
+                    class="mt-3"
+                    onsubmit="return confirm('¿Estás seguro de que deseas cancelar y vaciar tu compra?');"
+                >
+
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="w-full rounded-xl border border-red-300 px-4 py-3 font-semibold text-red-600 transition duration-300 hover:bg-red-50"
+                    >
+                        Eliminar / cancelar compra
+                    </button>
+
+                </form>
+
+                <p class="mt-5 text-center text-xs text-gray-400">
+                    Revisa tus datos antes de continuar con el pago.
+                </p>
 
             </aside>
 

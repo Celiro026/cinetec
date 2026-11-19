@@ -52,17 +52,46 @@ Route::get('/funciones/{pelicula}', [CompraController::class, 'funciones'])
 Route::get('/asientos/{funcion}', [CompraController::class, 'asientos'])
     ->name('asientos');
 
+// Mostrar productos de confitería.
+Route::get('/compra/confiteria', [CompraController::class, 'confiteria'])
+    ->name('compra.confiteria');
+
+// Guardar productos seleccionados.
+Route::post('/compra/confiteria', [CompraController::class, 'guardarConfiteria'])
+    ->name('compra.confiteria.guardar');
+
+// Agregar productos desde el catálogo público.
+Route::post('/confiteria/agregar', [CompraController::class, 'agregarConfiteria'])
+    ->name('confiteria.agregar');
+
+// Omitir confitería.
+Route::post('/compra/confiteria/omitir', [CompraController::class, 'omitirConfiteria'])
+    ->name('compra.confiteria.omitir');
+
 // Resumen de compra.
-Route::get('/resumen', [CompraController::class, 'resumen'])
-    ->name('resumen');
+Route::get('/resumen', [CompraController::class, 'resumen'])->name('resumen');
+
+Route::get('/carrito', [CompraController::class, 'carrito'])->name('carrito');
+
+// Actualizar cantidad de un producto del carrito.
+Route::patch('/carrito/producto/{producto}', [CompraController::class, 'actualizarCantidadConfiteria'])
+    ->name('carrito.actualizar');
+
+// Eliminar un producto del carrito.
+Route::delete('/carrito/producto/{producto}', [CompraController::class, 'eliminarConfiteria'])
+    ->name('carrito.eliminar');
+
+Route::post('/carrito/cancelar', [CompraController::class, 'cancelarCarrito'])
+    ->name('carrito.cancelar');
 
 // Página informativa Nosotros.
 Route::view('/nosotros', 'nosotros')
     ->name('nosotros');
-// Página pública de Confitería.
-// Diseño informativo sin conexión a compras.
-Route::view('/confiteria', 'confiteria')
+
+// Catálogo público de Confitería.
+Route::get('/confiteria', [CompraController::class, 'catalogoConfiteria'])
     ->name('confiteria');
+
 
 // Ruta de prueba del layout.
 Route::view('/prueba-layout', 'prueba-layout');
@@ -73,7 +102,6 @@ Route::view('/prueba-layout', 'prueba-layout');
 | 2. RUTAS DEL PROCESO DE COMPRA
 |--------------------------------------------------------------------------
 |
-| Middleware auth:
 | Solo usuarios autenticados pueden acceder al pago,
 | confirmar una compra o consultar su comprobante.
 |
@@ -93,7 +121,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/comprobante/{compra}', [CompraController::class, 'comprobante'])
         ->whereNumber('compra')
         ->name('comprobante');
-
 });
 
 
@@ -105,9 +132,6 @@ Route::middleware(['auth'])->group(function () {
 | Requieren:
 | - Usuario autenticado.
 | - Rol Administrador mediante Spatie Permission.
-|
-| Laboratorio 13: Route::resource() genera las rutas
-| index, create, store, show, edit, update y destroy.
 |
 */
 
@@ -153,11 +177,11 @@ Route::prefix('admin')
             [UsuarioController::class, 'activar']
         )->name('usuarios.activar');
 
+
         /*
          * CRUD DE CONFITERÍA
          *
-         * Se conserva el módulo existente.
-         * Su desarrollo puede continuar posteriormente.
+         * Administra los productos de confitería.
          */
         Route::resource(
             'productos-confiteria',
@@ -166,6 +190,16 @@ Route::prefix('admin')
             'productos-confiteria' => 'productos_confiteria',
         ]);
 
+        /*
+         * REACTIVAR PRODUCTO DE CONFITERÍA
+         *
+         * Permite activar nuevamente un producto
+         * que tenga existencias disponibles.
+         */
+        Route::patch(
+            '/productos-confiteria/{productos_confiteria}/activar',
+            [ProductoConfiteriaController::class, 'activar']
+        )->name('productos-confiteria.activar');
     });
 
 
@@ -173,8 +207,6 @@ Route::prefix('admin')
 |--------------------------------------------------------------------------
 | 4. REDIRECCIÓN SEGÚN ROL
 |--------------------------------------------------------------------------
-|
-| Laboratorio 08: Autenticación con Fortify y Spatie.
 |
 | Administrador -> Panel de películas.
 | Cliente       -> Cartelera.
@@ -196,6 +228,5 @@ Route::middleware('auth')
         // Cliente: ingresar a la cartelera pública.
         return redirect()
             ->route('cartelera');
-
     })
     ->name('panel');

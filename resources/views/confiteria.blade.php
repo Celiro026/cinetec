@@ -1,601 +1,315 @@
-
-{{--
-    CINETEC - CONFITERÍA INFORMATIVA
-
-    GLAB 10: Componentes Blade y Tailwind CSS.
-
-    Página visual sin carrito ni pagos funcionales.
-    Utiliza el encabezado y footer del layout público.
---}}
-
 <x-layout-cinetec>
 
-    {{-- ESTILOS EXCLUSIVOS DE CONFITERÍA --}}
-    <style>
-        .confiteria {
-            background-color: #f6f4f0;
-            color: #102a36;
-            font-family: Arial, Helvetica, sans-serif;
-        }
+    <div class="min-h-screen bg-[#F6F4EF]">
 
-        .confiteria * {
-            box-sizing: border-box;
-        }
+        {{-- BANNER PRINCIPAL --}}
+        <section class="bg-[#102A36] px-5 py-10 text-white sm:py-14">
+            <div class="mx-auto max-w-6xl">
 
-        .confiteria-banner {
-            background-color: #119aa6;
-            color: white;
-            padding: 30px 8%;
-        }
+                <span class="mb-3 inline-block rounded-full bg-[#F28C45]/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#F28C45]">
+                    Vive la experiencia CineTec
+                </span>
 
-        .confiteria-banner-contenido {
-            max-width: 1180px;
-            margin: auto;
-        }
-
-        .confiteria-banner h1 {
-            font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .confiteria-banner p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        .confiteria-contenedor {
-            max-width: 1180px;
-            margin: 35px auto 50px;
-            padding: 0 20px;
-        }
-
-        /* PASOS DE COMPRA */
-
-        .confiteria-pasos {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        .confiteria-paso {
-            background-color: #e2ebeb;
-            color: #53666b;
-            padding: 10px 18px;
-            border-radius: 25px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .confiteria-paso.activo {
-            background-color: #119aa6;
-            color: white;
-        }
-
-        /* PANEL PRINCIPAL */
-
-        .confiteria-panel {
-            background-color: #f3f1ed;
-            padding: 25px;
-            border-radius: 14px;
-        }
-
-        .confiteria-panel-encabezado {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 25px;
-        }
-
-        .confiteria-panel-encabezado h2 {
-            font-size: 24px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .confiteria-panel-encabezado p {
-            font-size: 13px;
-            color: #78858a;
-            line-height: 1.6;
-        }
-
-        .confiteria-boton-carrito {
-            border: 2px solid #80cdd3;
-            background: transparent;
-            color: #214653;
-            padding: 12px 18px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        /* TARJETAS DE PRODUCTOS */
-
-        .confiteria-productos {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .confiteria-producto {
-            background: #ffffff;
-            border: 1px solid #dce4e4;
-            border-radius: 12px;
-            padding: 28px 18px;
-            min-height: 260px;
-            text-align: center;
-
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-            transition: transform 0.25s, box-shadow 0.25s;
-        }
-
-        .confiteria-producto:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.09);
-        }
-
-        .confiteria-icono {
-            font-size: 50px;
-            margin-bottom: 15px;
-        }
-
-        .confiteria-producto h3 {
-            font-size: 18px;
-            font-weight: 800;
-            color: #173c4a;
-            margin-bottom: 10px;
-        }
-
-        .confiteria-descripcion {
-            font-size: 13px;
-            color: #7c898b;
-            line-height: 1.5;
-            min-height: 35px;
-        }
-
-        .confiteria-precio {
-            color: #119aa6;
-            font-size: 20px;
-            font-weight: 800;
-            margin: 15px 0;
-        }
-
-        /* CONTADORES DECORATIVOS */
-
-        .confiteria-contador {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-        }
-
-        .confiteria-contador button {
-            width: 32px;
-            height: 32px;
-            border: none;
-            border-radius: 50%;
-            background-color: #dff1f1;
-            color: #168e9b;
-            font-size: 20px;
-            font-weight: 700;
-            cursor: not-allowed;
-        }
-
-        .confiteria-contador span {
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        /* BOTONES INFERIORES */
-
-        .confiteria-acciones {
-            display: flex;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 25px;
-        }
-
-        .confiteria-boton {
-            display: inline-block;
-            padding: 14px 20px;
-            border-radius: 7px;
-            border: none;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .confiteria-boton-volver {
-            background: transparent;
-            color: #214653;
-            border: 2px solid #80cdd3;
-            text-decoration: none;
-        }
-
-        .confiteria-boton-pagar {
-            background-color: #119aa6;
-            color: white;
-        }
-
-        .confiteria-boton-omitir {
-            background-color: #214653;
-            color: white;
-        }
-
-        .confiteria button:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 900px) {
-            .confiteria-productos {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 600px) {
-            .confiteria-banner {
-                padding: 25px 20px;
-            }
-
-            .confiteria-banner h1 {
-                font-size: 27px;
-            }
-
-            .confiteria-panel {
-                padding: 16px;
-            }
-
-            .confiteria-panel-encabezado {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .confiteria-productos {
-                grid-template-columns: 1fr;
-            }
-
-            .confiteria-acciones {
-                flex-direction: column;
-            }
-
-            .confiteria-boton {
-                width: 100%;
-            }
-        }
-    </style>
-
-    {{-- CONTENIDO DE CONFITERÍA --}}
-    <div class="confiteria">
-
-        {{-- BANNER --}}
-        <header class="confiteria-banner">
-
-            <div class="confiteria-banner-contenido">
-
-                <h1>
-                    Confitería
+                <h1 class="text-3xl font-extrabold sm:text-4xl">
+                    Nuestra Confitería
                 </h1>
 
-                <p>
-                    Descubre nuestros snacks, canchita y bebidas
-                    para disfrutar de una experiencia de cine completa.
+                <p class="mt-3 max-w-xl text-sm leading-6 text-gray-300 sm:text-base">
+                    Encuentra tus snacks favoritos, bebidas y mucho más
+                    para disfrutar al máximo de tu película.
                 </p>
 
             </div>
+        </section>
 
-        </header>
 
         {{-- CONTENIDO PRINCIPAL --}}
-        <main class="confiteria-contenedor">
+        <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
 
-            {{-- PASOS DEL PROCESO --}}
-            <div class="confiteria-pasos">
+            {{-- MENSAJES DEL CARRITO --}}
+            @if(session('success'))
+            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-semibold text-green-700">
+                ✓ {{ session('success') }}
+            </div>
+            @endif
 
-                <span class="confiteria-paso">
-                    1. Película y función
-                </span>
+            @if(session('error'))
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
+                ⚠ {{ session('error') }}
+            </div>
+            @endif
 
-                <span class="confiteria-paso">
-                    2. Asientos
-                </span>
+            @if($errors->any())
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+                <ul class="list-inside list-disc">
+                    @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
 
-                <span class="confiteria-paso activo">
-                    3. Confitería
-                </span>
 
-                <span class="confiteria-paso">
-                    4. Pago
-                </span>
+            {{-- ENCABEZADO --}}
+            <div class="mb-7">
+                <h2 class="text-2xl font-extrabold text-[#102A36]">
+                    Explora nuestros productos
+                </h2>
 
+                <p class="mt-2 text-sm text-gray-500">
+                    Descubre nuestra selección de productos disponibles.
+                </p>
             </div>
 
-            {{-- PANEL DE PRODUCTOS --}}
-            <section class="confiteria-panel">
 
-                {{-- TÍTULO DEL PANEL --}}
-                <div class="confiteria-panel-encabezado">
+            {{-- BUSCADOR --}}
+            <form method="GET" action="{{ route('confiteria') }}"
+                class="mb-7 flex flex-col gap-3 sm:flex-row">
 
-                    <div>
+                <div class="relative flex-1">
 
-                        <h2>
-                            Elige tus productos
-                        </h2>
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <circle cx="11" cy="11" r="7" />
+                            <path stroke-linecap="round" d="m16 16 4 4" />
+                        </svg>
+                    </span>
 
-                        <p>
-                            Explora nuestra selección de productos.
-                            El servicio de compra de confitería
-                            estará disponible próximamente.
-                        </p>
-
-                    </div>
-
-                    {{-- BOTÓN VISUAL SIN FUNCIONALIDAD --}}
-                    <button type="button"
-                            class="confiteria-boton-carrito"
-                            disabled>
-                        Ver carrito 🛒
-                    </button>
+                    <input
+                        type="text"
+                        name="buscar"
+                        value="{{ $buscar }}"
+                        placeholder="Buscar canchitas, bebidas, chocolates..."
+                        class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-12 pr-4 text-sm outline-none transition focus:border-[#F28C45] focus:ring-2 focus:ring-[#F28C45]/20">
 
                 </div>
 
-                {{-- LISTADO DE PRODUCTOS --}}
-                <div class="confiteria-productos">
+                @if($categoria)
+                <input type="hidden" name="categoria" value="{{ $categoria }}">
+                @endif
 
-                    {{-- PRODUCTO 1 --}}
-                    <article class="confiteria-producto">
+                <button
+                    type="submit"
+                    class="rounded-xl bg-[#F28C45] px-7 py-3 font-bold text-[#102A36] transition hover:bg-[#E67832]">
+                    Buscar
+                </button>
 
-                        <div class="confiteria-icono">
-                            🍿
-                        </div>
+            </form>
 
-                        <h3>
-                            Canchita clásica
-                        </h3>
 
-                        <p class="confiteria-descripcion">
-                            Canchita salada mediana
-                        </p>
+            {{-- CATEGORÍAS --}}
+            <section class="mb-9">
 
-                        <p class="confiteria-precio">
-                            S/ 12.00
-                        </p>
+                <h3 class="mb-4 text-lg font-bold text-[#102A36]">
+                    Categorías
+                </h3>
 
-                        <div class="confiteria-contador">
+                <div class="flex flex-wrap gap-3">
 
-                            <button type="button" disabled>
-                                −
-                            </button>
-
-                            <span>0</span>
-
-                            <button type="button" disabled>
-                                +
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                    {{-- PRODUCTO 2 --}}
-                    <article class="confiteria-producto">
-
-                        <div class="confiteria-icono">
-                            🍿
-                        </div>
-
-                        <h3>
-                            Canchita grande
-                        </h3>
-
-                        <p class="confiteria-descripcion">
-                            Ideal para compartir
-                        </p>
-
-                        <p class="confiteria-precio">
-                            S/ 17.00
-                        </p>
-
-                        <div class="confiteria-contador">
-
-                            <button type="button" disabled>
-                                −
-                            </button>
-
-                            <span>0</span>
-
-                            <button type="button" disabled>
-                                +
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                    {{-- PRODUCTO 3 --}}
-                    <article class="confiteria-producto">
-
-                        <div class="confiteria-icono">
-                            🥤
-                        </div>
-
-                        <h3>
-                            Gaseosa
-                        </h3>
-
-                        <p class="confiteria-descripcion">
-                            Bebida personal
-                        </p>
-
-                        <p class="confiteria-precio">
-                            S/ 8.00
-                        </p>
-
-                        <div class="confiteria-contador">
-
-                            <button type="button" disabled>
-                                −
-                            </button>
-
-                            <span>0</span>
-
-                            <button type="button" disabled>
-                                +
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                    {{-- PRODUCTO 4 --}}
-                    <article class="confiteria-producto">
-
-                        <div class="confiteria-icono">
-                            💧
-                        </div>
-
-                        <h3>
-                            Agua
-                        </h3>
-
-                        <p class="confiteria-descripcion">
-                            Agua sin gas
-                        </p>
-
-                        <p class="confiteria-precio">
-                            S/ 5.00
-                        </p>
-
-                        <div class="confiteria-contador">
-
-                            <button type="button" disabled>
-                                −
-                            </button>
-
-                            <span>0</span>
-
-                            <button type="button" disabled>
-                                +
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                    {{-- PRODUCTO 5 --}}
-                    <article class="confiteria-producto">
-
-                        <div class="confiteria-icono">
-                            🧀
-                        </div>
-
-                        <h3>
-                            Nachos
-                        </h3>
-
-                        <p class="confiteria-descripcion">
-                            Nachos con salsa
-                        </p>
-
-                        <p class="confiteria-precio">
-                            S/ 13.00
-                        </p>
-
-                        <div class="confiteria-contador">
-
-                            <button type="button" disabled>
-                                −
-                            </button>
-
-                            <span>0</span>
-
-                            <button type="button" disabled>
-                                +
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                    {{-- PRODUCTO 6 --}}
-                    <article class="confiteria-producto">
-
-                        <div class="confiteria-icono">
-                            🍫
-                        </div>
-
-                        <h3>
-                            Chocolate
-                        </h3>
-
-                        <p class="confiteria-descripcion">
-                            Snack dulce
-                        </p>
-
-                        <p class="confiteria-precio">
-                            S/ 7.00
-                        </p>
-
-                        <div class="confiteria-contador">
-
-                            <button type="button" disabled>
-                                −
-                            </button>
-
-                            <span>0</span>
-
-                            <button type="button" disabled>
-                                +
-                            </button>
-
-                        </div>
-
-                    </article>
-
-                </div>
-
-                {{-- BOTONES INFERIORES --}}
-                <div class="confiteria-acciones">
-
-                    {{-- ENLACE A CARTELERA --}}
-                    <a href="{{ route('cartelera') }}"
-                       class="confiteria-boton confiteria-boton-volver">
-
-                        ← Volver a cartelera
-
+                    {{-- TODAS LAS CATEGORÍAS --}}
+                    <a
+                        href="{{ route('confiteria', ['buscar' => $buscar]) }}"
+                        class="rounded-xl border px-5 py-3 text-sm font-semibold transition
+                        {{ !$categoria ? 'border-[#102A36] bg-[#102A36] text-white' : 'border-gray-200 bg-white text-[#214653] hover:border-[#F28C45]' }}">
+                        ✨ Todos
                     </a>
 
-                    {{-- COMPRA NO DISPONIBLE --}}
-                    <button type="button"
-                            class="confiteria-boton confiteria-boton-pagar"
-                            disabled>
+                    {{-- CATEGORÍAS DINÁMICAS --}}
+                    @foreach($categorias as $cat)
 
-                        Continuar al pago →
+                    <a
+                        href="{{ route('confiteria', ['categoria' => $cat, 'buscar' => $buscar]) }}"
+                        class="rounded-xl border px-5 py-3 text-sm font-semibold transition
+                            {{ $categoria === $cat ? 'border-[#102A36] bg-[#102A36] text-white' : 'border-gray-200 bg-white text-[#214653] hover:border-[#F28C45]' }}">
+                        {{ $cat }}
+                    </a>
 
-                    </button>
-
-                    {{-- CONFITERÍA OPCIONAL --}}
-                    <button type="button"
-                            class="confiteria-boton confiteria-boton-omitir"
-                            disabled>
-
-                        Omitir confitería
-
-                    </button>
+                    @endforeach
 
                 </div>
 
             </section>
+
+
+            {{-- LISTADO DE PRODUCTOS --}}
+            <section>
+
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+
+                    <h3 class="text-xl font-extrabold text-[#102A36]">
+                        Nuestros productos
+                    </h3>
+
+                    <span class="rounded-full bg-[#102A36]/10 px-4 py-2 text-xs font-bold text-[#214653]">
+                        {{ $productos->count() }}
+                        producto(s) disponible(s)
+                    </span>
+
+                </div>
+
+
+                @if($productos->isNotEmpty())
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+                    @foreach($productos as $producto)
+
+                    <article class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+
+                        {{-- IMAGEN --}}
+                        <div class="flex h-56 items-center justify-center overflow-hidden bg-white p-5">
+
+                            @if($producto->imagen)
+
+                            <img
+                                src="{{ asset('storage/' . $producto->imagen) }}"
+                                alt="{{ $producto->nombre }}"
+                                class="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+                                loading="lazy">
+
+                            @else
+
+                            <div class="flex h-full w-full items-center justify-center bg-[#F6F4EF] text-6xl">
+                                🍿
+                            </div>
+
+                            @endif
+
+                        </div>
+
+
+                        {{-- INFORMACIÓN --}}
+                        <div class="p-5">
+
+                            <span class="inline-block rounded-full bg-[#F28C45]/15 px-3 py-1 text-xs font-semibold text-[#B85F25]">
+                                {{ $producto->categoria }}
+                            </span>
+
+                            <h4 class="mt-3 text-lg font-extrabold text-[#102A36]">
+                                {{ $producto->nombre }}
+                            </h4>
+
+                            <div class="mt-4 flex items-center justify-between">
+
+                                <span class="text-xl font-extrabold text-[#F28C45]">
+                                    S/ {{ number_format((float) $producto->precio, 2) }}
+                                </span>
+
+                                <span class="rounded-lg bg-green-50 px-3 py-2 text-xs font-semibold text-green-700">
+                                    Disponible
+                                </span>
+
+                            </div>
+
+
+                            {{-- SELECCIONAR CANTIDAD Y AGREGAR AL CARRITO --}}
+                            <form action="{{ route('confiteria.agregar') }}" method="POST" class="mt-5">
+                                @csrf
+
+                                <input
+                                    type="hidden"
+                                    name="producto_id"
+                                    value="{{ $producto->id }}">
+
+                                <label class="mb-2 block text-sm font-semibold text-[#214653]">
+                                    Cantidad
+                                </label>
+
+
+                                <div class="flex items-center justify-center gap-3">
+
+                                    {{-- RESTAR CANTIDAD --}}
+                                    <button
+                                        type="button"
+                                        onclick="this.parentElement.querySelector('input[name=cantidad]').value = Math.max(1, Number(this.parentElement.querySelector('input[name=cantidad]').value) - 1)"
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-[#F6F4EF] text-lg font-bold text-[#102A36] transition hover:bg-gray-200">
+                                        −
+                                    </button>
+
+                                    {{-- CANTIDAD --}}
+                                    <input
+                                        type="number"
+                                        name="cantidad"
+                                        value="{{ $cantidades[$producto->id] ?? 1 }}"
+                                        min="0"
+                                        max="{{ $producto->stock }}"
+                                        required
+                                        class="h-10 w-16 rounded-xl border border-gray-200 text-center text-sm font-bold text-[#102A36] outline-none focus:border-[#F28C45] focus:ring-2 focus:ring-[#F28C45]/20">
+
+                                    {{-- SUMAR CANTIDAD --}}
+                                    <button
+                                        type="button"
+                                        onclick="this.parentElement.querySelector('input[name=cantidad]').value = Math.min(Number(this.parentElement.querySelector('input[name=cantidad]').max), Number(this.parentElement.querySelector('input[name=cantidad]').value) + 1)"
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F28C45] text-lg font-bold text-[#102A36] transition hover:bg-[#E67832]">
+                                        +
+                                    </button>
+
+                                </div>
+
+                                {{-- BOTÓN AGREGAR AL CARRITO --}}
+                                <button
+                                    type="submit"
+                                    class="mt-4 w-full rounded-xl bg-[#102A36] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#214653]">
+                                    Agregar al carrito
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                    @endforeach
+
+                </div>
+
+                @else
+
+                {{-- SIN RESULTADOS --}}
+                <div class="rounded-2xl border border-gray-200 bg-white px-5 py-16 text-center">
+
+                    <div class="mb-4 text-5xl">
+                        🔎
+                    </div>
+
+                    <h3 class="text-xl font-bold text-[#102A36]">
+                        No encontramos productos
+                    </h3>
+
+                    <p class="mx-auto mt-2 max-w-md text-sm text-gray-500">
+                        No hay productos que coincidan con tu búsqueda.
+                        Prueba con otro nombre o selecciona otra categoría.
+                    </p>
+
+                    <a
+                        href="{{ route('confiteria') }}"
+                        class="mt-6 inline-block rounded-xl bg-[#F28C45] px-6 py-3 font-bold text-[#102A36] transition hover:bg-[#E67832]">
+                        Ver todos los productos
+                    </a>
+
+                </div>
+
+                @endif
+
+            </section>
+
+
+            {{-- MENSAJE INFERIOR --}}
+            <div class="mt-12 rounded-2xl bg-[#102A36] px-6 py-8 text-center text-white">
+
+                <h3 class="text-xl font-bold">
+                    ¡Disfruta tu película favorita!
+                </h3>
+
+                <p class="mt-2 text-sm text-gray-300">
+                    En CineTec queremos que cada visita sea una experiencia especial.
+                </p>
+
+            </div>
 
         </main>
 
