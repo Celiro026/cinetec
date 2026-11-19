@@ -96,22 +96,23 @@ public function destroy(Pelicula $pelicula): RedirectResponse
     private function validar(Request $request, ?Pelicula $pelicula = null): array
     {
         return $request->validate([
-            'titulo' => [
-                'required',
-                'string',
-                'max:150',
-                Rule::unique('peliculas', 'titulo')->ignore($pelicula), //impide registrar títulos duplicados
+            'titulo' => ['required','string','max:150',
+                Rule::unique('peliculas', 'titulo')->ignore($pelicula),
             ],
             'sinopsis'      => ['nullable', 'string', 'max:1000'],
-            'genero'        => ['required', 'string', 'max:50'],
+            'genero'        => ['required',
+                Rule::in(['Acción', 'Animación', 'Aventura', 'Ciencia Ficción', 'Comedia', 'Drama', 'Fantasía', 'Musical', 'Romance', 'Suspenso', 'Terror']),
+            ],
             'duracion'      => ['required', 'integer', 'min:1', 'max:600'],
             'director'      => ['required', 'string', 'max:100'],
-            'clasificacion' => ['required', 'string', 'max:20'],
-            'idioma'        => ['required', 'string', 'max:50'],
-            'modalidad' => ['required', 'in:doblada,subtitulada'],
+            'clasificacion' => ['required',Rule::in(['APT', '+14', '+18']),],
+            'idioma'        => ['required',
+                Rule::in(['Español', 'Inglés', 'Japonés', 'Francés', 'Portugués', 'Coreano']),
+            ],
+            'modalidad'     => ['required',Rule::in(['doblada', 'subtitulada', 'original']),],
             'fecha_estreno' => ['nullable', 'date'],
             'imagen_poster' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'estado'    => ['required', 'in:activa,inactiva'],
+            'estado'        => ['required', 'in:activa,inactiva'],
         ]);
     }
 }

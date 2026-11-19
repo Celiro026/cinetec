@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ProductoConfiteria;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ProductoConfiteriaController extends Controller
 {
@@ -71,9 +71,9 @@ class ProductoConfiteriaController extends Controller
                 Rule::in(ProductoConfiteria::CATEGORIAS),
             ],
 
-            'precio' => 'required|numeric|min:0',
+            'precio' => 'required|numeric|gt:0',
             'stock' => 'required|integer|min:0',
-            'stock_minimo' => 'required|integer|min:0',
+            'stock_minimo' => 'required|integer|min:0|lte:stock',
 
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
 
@@ -130,7 +130,7 @@ class ProductoConfiteriaController extends Controller
     /**
      * Actualizar un producto existente.
      */
-    public function update(
+       public function update(
         Request $request,
         ProductoConfiteria $productos_confiteria
     ): RedirectResponse {
@@ -143,9 +143,9 @@ class ProductoConfiteriaController extends Controller
                 Rule::in(ProductoConfiteria::CATEGORIAS),
             ],
 
-            'precio' => 'required|numeric|min:0',
+            'precio' => 'required|numeric|gt:0',
             'stock' => 'required|integer|min:0',
-            'stock_minimo' => 'required|integer|min:0',
+            'stock_minimo' => 'required|integer|min:0|lte:stock',
 
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
 
@@ -202,7 +202,6 @@ class ProductoConfiteriaController extends Controller
     public function activar(
         ProductoConfiteria $productos_confiteria
     ): RedirectResponse {
-
         // No permitir reactivar productos sin existencias.
         if ($productos_confiteria->stock <= 0) {
             return redirect()

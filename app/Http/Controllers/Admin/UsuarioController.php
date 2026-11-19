@@ -12,8 +12,8 @@ use Illuminate\View\View;
 class UsuarioController extends Controller
 {
     /**
-     * LISTAR Y BUSCAR USUARIOS
-     * Laboratorio 13: Método index de un CRUD.
+- LISTAR Y BUSCAR USUARIOS
+- Laboratorio 13: Método index de un CRUD.
      */
     public function index(Request $request): View
     {
@@ -35,8 +35,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * MOSTRAR FORMULARIO DE REGISTRO
-     * Laboratorio 13: Método create.
+- MOSTRAR FORMULARIO DE REGISTRO
+- Laboratorio 13: Método create.
      */
     public function create(): View
     {
@@ -44,8 +44,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * GUARDAR UN NUEVO USUARIO
-     * Laboratorio 13: Método store y validación.
+- GUARDAR UN NUEVO USUARIO
+- Laboratorio 13: Método store y validación.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -62,11 +62,11 @@ class UsuarioController extends Controller
                 'required',
                 'string',
                 'min:8',
+                'confirmed', // CORRECCIÓN: Requiere confirmación de contraseña
             ],
             'telefono' => [
                 'nullable',
-                'string',
-                'max:15',
+                'digits:9', // CORRECCIÓN: Valida que sean exactamente 9 números y nada de letras
             ],
             'rol' => [
                 'required',
@@ -98,8 +98,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * MOSTRAR INFORMACIÓN DEL USUARIO
-     * Laboratorio 13: Método show.
+- MOSTRAR INFORMACIÓN DEL USUARIO
+- Laboratorio 13: Método show.
      */
     public function show(User $usuario): View
     {
@@ -107,8 +107,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * MOSTRAR FORMULARIO DE EDICIÓN
-     * Laboratorio 13: Método edit.
+- MOSTRAR FORMULARIO DE EDICIÓN
+- Laboratorio 13: Método edit.
      */
     public function edit(User $usuario): View
     {
@@ -116,8 +116,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * ACTUALIZAR INFORMACIÓN DEL USUARIO
-     * Laboratorio 13: Método update.
+- ACTUALIZAR INFORMACIÓN DEL USUARIO
+- Laboratorio 13: Método update.
      */
     public function update(
         Request $request,
@@ -147,12 +147,12 @@ class UsuarioController extends Controller
                 'nullable',
                 'string',
                 'min:8',
+                'confirmed', // CORRECCIÓN: Requiere confirmación si se cambia
             ],
 
             'telefono' => [
                 'nullable',
-                'string',
-                'max:15',
+                'digits:9', // CORRECCIÓN: Valida que sean exactamente 9 números y nada de letras
             ],
 
             'rol' => [
@@ -196,10 +196,10 @@ class UsuarioController extends Controller
     }
 
     /**
-     * DESACTIVAR USUARIO SIN ELIMINARLO
+- DESACTIVAR USUARIO SIN ELIMINARLO
      *
-     * Se conserva el registro en MySQL.
-     * Solo se actualiza el campo estado.
+- Se conserva el registro en MySQL.
+- Solo se actualiza el campo estado.
      */
     public function destroy(
         Request $request,
@@ -232,10 +232,10 @@ class UsuarioController extends Controller
     }
 
     /**
-     * REACTIVAR UN USUARIO DESACTIVADO
+- REACTIVAR UN USUARIO DESACTIVADO
      *
-     * Método adicional para recuperar cuentas
-     * sin crear nuevos registros.
+- Método adicional para recuperar cuentas
+- sin crear nuevos registros.
      */
     public function activar(User $usuario): RedirectResponse
     {

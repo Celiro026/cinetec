@@ -1,4 +1,3 @@
-
 @extends('layouts.admin.app')
 
 @section('title', 'Registrar producto')
@@ -22,36 +21,33 @@
 
 <div class="bg-white rounded-xl shadow p-6">
 
+    {{-- Mensajes de validación --}}
+    @if ($errors->any())
+        <div class="mb-5 rounded-lg bg-red-100 p-4 text-red-800">
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+        </ul>
+        </div>
+    @endif
+
     <form action="{{ route('admin.productos-confiteria.store') }}"
           method="POST"
           enctype="multipart/form-data">
 
         @csrf
 
-        {{-- Mensajes de validación --}}
-        @if ($errors->any())
-            <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-red-700">
-                <p class="font-semibold mb-2">
-                    Revisa los siguientes errores:
-                </p>
-
-                <ul class="list-disc list-inside text-sm">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             {{-- Nombre --}}
             <div>
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="nombre" class="block text-[#214653] font-medium mb-2">
                     Nombre del producto
                 </label>
 
                 <input type="text"
+                       id="nombre"
                        name="nombre"
                        value="{{ old('nombre') }}"
                        placeholder="Ej. Gaseosa personal"
@@ -66,11 +62,12 @@
 
             {{-- Categoría --}}
             <div>
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="categoria" class="block text-[#214653] font-medium mb-2">
                     Categoría
                 </label>
 
-                <select name="categoria"
+                <select id="categoria"
+                        name="categoria"
                         required
                         class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
 
@@ -92,16 +89,17 @@
 
             {{-- Precio --}}
             <div>
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="precio" class="block text-[#214653] font-medium mb-2">
                     Precio (S/)
                 </label>
 
                 <input type="number"
+                       id="precio"
                        name="precio"
                        value="{{ old('precio') }}"
                        placeholder="Ej. 5.50"
                        step="0.01"
-                       min="0"
+                       min="0.01"
                        required
                        class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
 
@@ -112,11 +110,12 @@
 
             {{-- Stock --}}
             <div>
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="stock" class="block text-[#214653] font-medium mb-2">
                     Stock disponible
                 </label>
 
                 <input type="number"
+                       id="stock"
                        name="stock"
                        value="{{ old('stock', 100) }}"
                        min="0"
@@ -130,11 +129,12 @@
 
             {{-- Stock mínimo --}}
             <div>
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="stock_minimo" class="block text-[#214653] font-medium mb-2">
                     Stock mínimo
                 </label>
 
                 <input type="number"
+                       id="stock_minimo"
                        name="stock_minimo"
                        value="{{ old('stock_minimo', 10) }}"
                        min="0"
@@ -148,11 +148,12 @@
 
             {{-- Estado --}}
             <div>
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="estado" class="block text-[#214653] font-medium mb-2">
                     Estado
                 </label>
 
-                <select name="estado"
+                <select id="estado"
+                        name="estado"
                         required
                         class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
 
@@ -175,17 +176,19 @@
 
             {{-- Imagen --}}
             <div class="md:col-span-2">
-                <label class="block text-[#214653] font-medium mb-2">
+                <label for="imagen" class="block text-[#214653] font-medium mb-2">
                     Imagen del producto
                 </label>
 
                 <input type="file"
+                       id="imagen"
                        name="imagen"
                        accept=".jpg,.jpeg,.png,.webp"
                        class="w-full border border-gray-300 rounded-lg px-4 py-3">
 
                 <p class="text-gray-500 text-sm mt-2">
-                    Formatos permitidos: JPG, JPEG, PNG y WEBP. Tamaño máximo: 2 MB.
+                    Formatos permitidos: JPG, JPEG, PNG y WEBP.
+                    Tamaño máximo: 2 MB.
                 </p>
 
                 @error('imagen')

@@ -148,16 +148,14 @@ Route::prefix('admin')
             PeliculaController::class
         );
 
-        /*
+    /*
          * CRUD 2: FUNCIONES
          *
          * Permite programar películas, salas,
          * fechas, horarios y precios de entradas.
          */
-        Route::resource(
-            'funciones',
-            FuncionController::class
-        );
+        Route::resource('funciones', FuncionController::class)
+            ->parameters(['funciones' => 'funcion']);
 
         /*
          * CRUD COMPLEMENTARIO: USUARIOS
