@@ -6,9 +6,8 @@
 @section('content')
 
 <div class="mb-6">
-
     <a href="{{ route('admin.productos-confiteria.index') }}"
-       class="text-[#214653] hover:text-[#0F9BA8] transition">
+       class="inline-flex items-center gap-2 text-[#214653] hover:text-[#0F9BA8] transition">
         ← Volver a productos
     </a>
 
@@ -17,9 +16,8 @@
     </h2>
 
     <p class="text-gray-500 mt-2">
-        Completa los datos para registrar un nuevo producto de confitería.
+        Registra un nuevo producto para la confitería de CineTec.
     </p>
-
 </div>
 
 <div class="bg-white rounded-xl shadow p-6">
@@ -30,8 +28,24 @@
 
         @csrf
 
+        {{-- Mensajes de validación --}}
+        @if ($errors->any())
+            <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-red-700">
+                <p class="font-semibold mb-2">
+                    Revisa los siguientes errores:
+                </p>
+
+                <ul class="list-disc list-inside text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
+            {{-- Nombre --}}
             <div>
                 <label class="block text-[#214653] font-medium mb-2">
                     Nombre del producto
@@ -40,22 +54,43 @@
                 <input type="text"
                        name="nombre"
                        value="{{ old('nombre') }}"
+                       placeholder="Ej. Gaseosa personal"
+                       maxlength="100"
                        required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                @error('nombre')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
+            {{-- Categoría --}}
             <div>
                 <label class="block text-[#214653] font-medium mb-2">
                     Categoría
                 </label>
 
-                <input type="text"
-                       name="categoria"
-                       value="{{ old('categoria') }}"
-                       required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                <select name="categoria"
+                        required
+                        class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                    <option value="">Selecciona una categoría</option>
+
+                    @foreach ($categorias as $categoria)
+                        <option value="{{ $categoria }}"
+                            {{ old('categoria') == $categoria ? 'selected' : '' }}>
+                            {{ $categoria }}
+                        </option>
+                    @endforeach
+
+                </select>
+
+                @error('categoria')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
+            {{-- Precio --}}
             <div>
                 <label class="block text-[#214653] font-medium mb-2">
                     Precio (S/)
@@ -64,15 +99,21 @@
                 <input type="number"
                        name="precio"
                        value="{{ old('precio') }}"
+                       placeholder="Ej. 5.50"
                        step="0.01"
                        min="0"
                        required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                @error('precio')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
+            {{-- Stock --}}
             <div>
                 <label class="block text-[#214653] font-medium mb-2">
-                    Stock
+                    Stock disponible
                 </label>
 
                 <input type="number"
@@ -80,9 +121,14 @@
                        value="{{ old('stock', 100) }}"
                        min="0"
                        required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                @error('stock')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
+            {{-- Stock mínimo --}}
             <div>
                 <label class="block text-[#214653] font-medium mb-2">
                     Stock mínimo
@@ -93,9 +139,14 @@
                        value="{{ old('stock_minimo', 10) }}"
                        min="0"
                        required
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+
+                @error('stock_minimo')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
+            {{-- Estado --}}
             <div>
                 <label class="block text-[#214653] font-medium mb-2">
                     Estado
@@ -103,47 +154,57 @@
 
                 <select name="estado"
                         required
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
+                        class="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]">
 
-                    <option value="activo" {{ old('estado', 'activo') == 'activo' ? 'selected' : '' }}>
+                    <option value="activo"
+                        {{ old('estado', 'activo') == 'activo' ? 'selected' : '' }}>
                         Activo
                     </option>
 
-                    <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>
+                    <option value="inactivo"
+                        {{ old('estado') == 'inactivo' ? 'selected' : '' }}>
                         Inactivo
                     </option>
 
                 </select>
+
+                @error('estado')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
+            {{-- Imagen --}}
             <div class="md:col-span-2">
-
                 <label class="block text-[#214653] font-medium mb-2">
                     Imagen del producto
                 </label>
 
                 <input type="file"
                        name="imagen"
-                       accept="image/*"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                       accept=".jpg,.jpeg,.png,.webp"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-3">
 
                 <p class="text-gray-500 text-sm mt-2">
-                    Selecciona una imagen para el producto.
+                    Formatos permitidos: JPG, JPEG, PNG y WEBP. Tamaño máximo: 2 MB.
                 </p>
 
+                @error('imagen')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
         </div>
 
-        <div class="flex gap-3 mt-8 pt-6 border-t">
+        {{-- Botones --}}
+        <div class="flex flex-wrap gap-3 mt-8 pt-6 border-t">
 
             <button type="submit"
-                    class="bg-[#F28C45] hover:bg-[#E67832] text-white px-6 py-2 rounded-lg transition">
+                    class="bg-[#F28C45] hover:bg-[#E67832] text-white font-semibold px-6 py-3 rounded-lg transition">
                 Guardar producto
             </button>
 
             <a href="{{ route('admin.productos-confiteria.index') }}"
-               class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg transition">
+               class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium px-6 py-3 rounded-lg transition">
                 Cancelar
             </a>
 

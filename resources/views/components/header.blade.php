@@ -99,7 +99,7 @@
 
             <!-- Carrito -->
             <!-- Pendiente: confirmar o crear ruta de Carrito -->
-            <a href="#"
+            <a href="{{ route('carrito') }}"
                aria-label="Carrito de compras"
                class="flex h-10 w-10 items-center justify-center rounded-full
                       bg-[#F28C45] text-white transition hover:bg-[#e67830]

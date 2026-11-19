@@ -6,8 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductoConfiteria extends Model
 {
-    // Nombre de la tabla en la base de datos.
+    // Nombre de la tabla.
     protected $table = 'productos_confiteria';
+
+    // Categorías permitidas en CineTec.
+    public const CATEGORIAS = [
+        'Bebidas',
+        'Canchita',
+        'Golosinas',
+        'Snacks',
+        'Otros',
+    ];
 
     // Campos que se pueden registrar o actualizar.
     protected $fillable = [
@@ -20,7 +29,7 @@ class ProductoConfiteria extends Model
         'estado'
     ];
 
-    // Convierte los campos a sus tipos correspondientes.
+    // Conversión de tipos de datos.
     protected function casts(): array
     {
         return [
