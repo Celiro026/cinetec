@@ -165,7 +165,7 @@
                             <div class="flex items-center gap-3">
 
                                 @if ($producto->imagen)
-                                    <img src="{{ asset('storage/' . $producto->imagen) }}"
+                                    <img src="{{ asset($producto->imagen) }}"
                                          alt="{{ $producto->nombre }}"
                                          class="w-12 h-12 object-cover rounded-lg">
                                 @else

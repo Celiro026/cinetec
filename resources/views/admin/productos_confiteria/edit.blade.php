@@ -177,7 +177,7 @@
                 </label>
 
                 @if ($producto->imagen)
-                    <img src="{{ asset('storage/' . $producto->imagen) }}"
+                    <img src="{{ asset($producto->imagen)   }}"
                          alt="Imagen de {{ $producto->nombre }}"
                          class="w-40 h-40 object-cover rounded-xl shadow mb-4">
                 @else
