@@ -1,18 +1,13 @@
-
-{{-- LABORATORIO 10: Vista Blade y estilos de CineTec --}}
-{{-- LABORATORIO 12: Películas consultadas mediante Eloquent en el controlador --}}
-{{-- La navegación superior será integrada por la compañera responsable del encabezado --}}
-
 <x-layout-cinetec>
 
     {{-- ============================================ --}}
-    {{-- 1. SECCIÓN PRINCIPAL: PREVENTA                --}}
+    {{-- 1. SECCIÓN PRINCIPAL: PREVENTA + CARRUSEL     --}}
     {{-- ============================================ --}}
 
     <section class="bg-petroleo px-6 py-10 text-white">
 
-        {{-- Contenedor principal de la sección --}}
-        <div class="mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-3">
+        {{-- Contenedor principal: texto a la izquierda, carrusel a la derecha --}}
+        <div class="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
 
 
             {{-- ==================================== --}}
@@ -56,53 +51,12 @@
 
 
             {{-- ==================================== --}}
-            {{-- 3. PELÍCULAS DESTACADAS EN PREVENTA    --}}
+            {{-- 3. CARRUSEL DE IMÁGENES               --}}
+            {{-- Lee las imágenes de public/img/banners --}}
             {{-- ==================================== --}}
 
-            <div class="grid gap-3 sm:grid-cols-3 lg:col-span-2">
-
-                {{-- Recorre las películas enviadas desde el controlador --}}
-                @foreach ($peliculas as $pelicula)
-
-                    {{-- Tarjeta de película destacada --}}
-                    <a
-                        href="{{ route('funciones', $pelicula->id) }}"
-                        class="rounded border-2 border-white p-2"
-                    >
-
-                        {{-- Comprueba si la película tiene un póster registrado --}}
-                        @if ($pelicula->imagen_poster)
-
-                            <img
-    src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
-    alt="{{ $pelicula->titulo }}"
-    class="aspect-[2/3] w-full object-cover"
->
-
-                        @else
-
-                            {{-- Espacio reservado cuando no existe un póster --}}
-                            <div class="h-44 bg-azul-grisaceo">
-                            </div>
-
-                        @endif
-
-
-                        {{-- Nombre de la película --}}
-                        <p class="mt-2 font-bold">
-                            {{ $pelicula->titulo }}
-                        </p>
-
-
-                        {{-- Texto para acceder a sus funciones --}}
-                        <span class="mt-2 block rounded bg-naranja px-3 py-2 text-center text-xs font-bold">
-                            VER FUNCIONES
-                        </span>
-
-                    </a>
-
-                @endforeach
-
+            <div class="w-full max-w-xl justify-self-center lg:justify-self-end">
+                <x-carrusel-banners />
             </div>
 
         </div>
@@ -144,11 +98,10 @@
                     @if ($pelicula->imagen_poster)
 
                         <img
-    src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
-    alt="{{ $pelicula->titulo }}"
-    class="aspect-[2/3] w-full object-cover"
->
-                        
+                            src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
+                            alt="{{ $pelicula->titulo }}"
+                            class="aspect-[2/3] w-full object-cover"
+                        >
 
                     @else
 
@@ -180,12 +133,6 @@
                             ·
                             {{ $pelicula->clasificacion }}
 
-                        </p>
-
-
-                        {{-- Sinopsis de la película --}}
-                        <p class="mt-3 text-sm text-gray-600">
-                            {{ $pelicula->sinopsis }}
                         </p>
 
 

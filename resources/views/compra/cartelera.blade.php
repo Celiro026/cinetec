@@ -1,12 +1,9 @@
-
-{{-- LABORATORIO 10: Vista Blade utilizando el layout de CineTec --}}
 <x-layout-cinetec>
-
     {{-- ============================================ --}}
     {{-- 1. ENCABEZADO DE LA PÁGINA                    --}}
     {{-- ============================================ --}}
 
-    <header class="bg-marca px-6 py-6 text-white">
+    <header class="bg-petroleo px-6 py-6 text-white">
 
         <div class="mx-auto max-w-6xl">
 
@@ -30,36 +27,85 @@
     <main class="mx-auto max-w-6xl px-6 py-8">
 
 
-        {{-- ======================================== --}}
-        {{-- 3. FORMULARIO DE BÚSQUEDA                --}}
-        {{-- LABORATORIO 13: FORMULARIOS GET          --}}
-        {{-- ======================================== --}}
-
+                {{-- BUSCADOR --}}
         <form
             method="GET"
             action="{{ route('cartelera') }}"
-            class="mb-6 flex gap-2"
+            class="mb-6 flex flex-col gap-3 sm:flex-row"
         >
 
-            {{-- Campo para introducir el nombre de la película --}}
-            <input
-                type="text"
-                name="buscar"
-                value="{{ $buscar }}"
-                placeholder="Buscar película..."
-                class="rounded border bg-white px-4 py-2"
-            >
+            <div class="relative flex-1">
 
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         class="h-5 w-5"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="m16 16 4 4" />
+                    </svg>
+                </span>
 
-            {{-- Envía el término de búsqueda al controlador --}}
+                <input
+                    type="text"
+                    name="buscar"
+                    value="{{ $buscar }}"
+                    placeholder="Buscar película..."
+                    class="w-full rounded-xl border border-gray-200 bg-white py-3 pl-12 pr-4 text-sm outline-none transition focus:border-[#F28C45] focus:ring-2 focus:ring-[#F28C45]/20"
+                >
+
+            </div>
+
+            {{-- Conserva el género elegido al buscar --}}
+            @if ($genero)
+                <input type="hidden" name="genero" value="{{ $genero }}">
+            @endif
+
             <button
                 type="submit"
-                class="rounded bg-marca px-5 py-2 font-bold text-white"
+                class="rounded-xl bg-[#F28C45] px-7 py-3 font-bold text-[#102A36] transition hover:bg-[#E67832]"
             >
                 Buscar
             </button>
 
         </form>
+
+
+        {{-- GÉNEROS --}}
+        <section class="mb-8">
+
+            <h3 class="mb-3 text-lg font-bold text-[#102A36]">
+                Géneros
+            </h3>
+
+            <div class="flex flex-wrap gap-3">
+
+                {{-- Todos los géneros --}}
+                <a
+                    href="{{ route('cartelera', ['buscar' => $buscar]) }}"
+                    class="rounded-xl border px-5 py-3 text-sm font-semibold transition
+                    {{ ! $genero ? 'border-[#102A36] bg-[#102A36] text-white' : 'border-gray-200 bg-white text-[#214653] hover:border-[#F28C45]' }}"
+                >
+                     Todos
+                </a>
+
+                {{-- Géneros de las películas activas --}}
+                @foreach ($generos as $g)
+
+                    <a
+                        href="{{ route('cartelera', ['genero' => $g, 'buscar' => $buscar]) }}"
+                        class="rounded-xl border px-5 py-3 text-sm font-semibold transition
+                        {{ $genero === $g ? 'border-[#102A36] bg-[#102A36] text-white' : 'border-gray-200 bg-white text-[#214653] hover:border-[#F28C45]' }}"
+                    >
+                        {{ $g }}
+                    </a>
+
+                @endforeach
+
+            </div>
+
+        </section>
 
 
         {{-- ======================================== --}}
@@ -71,7 +117,6 @@
 
             {{-- ==================================== --}}
             {{-- 5. RECORRIDO DE PELÍCULAS            --}}
-            {{-- LABORATORIO 10: @forelse             --}}
             {{-- ==================================== --}}
 
             @forelse ($peliculas as $pelicula)
@@ -124,13 +169,6 @@
                             {{ $pelicula->clasificacion }}
 
                         </p>
-
-
-                        {{-- Sinopsis --}}
-                        <p class="mt-3 text-sm text-gray-600">
-                            {{ $pelicula->sinopsis }}
-                        </p>
-
 
                         {{-- ================================= --}}
                         {{-- 8. BOTÓN PARA VER FUNCIONES      --}}

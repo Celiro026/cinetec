@@ -16,20 +16,32 @@ class CompraController extends Controller
 {
     public function inicio(): View
     {
-        $peliculas = Pelicula::orderBy('id', 'desc')->limit(3)->get();
+        $peliculas = Pelicula::activas()->orderBy('id', 'desc')->limit(3)->get();
 
         return view('compra.inicio', compact('peliculas'));
     }
 
-    public function cartelera(Request $request): View
+        public function cartelera(Request $request): View
     {
         $buscar = $request->input('buscar');
+        $genero = $request->input('genero');
 
-        $peliculas = Pelicula::when($buscar, function ($consulta, $buscar) {
-            $consulta->where('titulo', 'like', '%' . $buscar . '%');
-        })->get();
+        // Géneros de las películas activas, para llenar el selector
+        $generos = Pelicula::activas()
+            ->distinct()
+            ->orderBy('genero')
+            ->pluck('genero');
 
-        return view('compra.cartelera', compact('peliculas', 'buscar'));
+        $peliculas = Pelicula::activas()
+            ->when($buscar, function ($consulta, $buscar) {
+                $consulta->where('titulo', 'like', '%' . $buscar . '%');
+            })
+            ->when($genero, function ($consulta, $genero) {
+                $consulta->where('genero', $genero);
+            })
+            ->get();
+
+        return view('compra.cartelera', compact('peliculas', 'buscar', 'genero', 'generos'));
     }
 
     // Catálogo público de confitería
@@ -131,7 +143,7 @@ class CompraController extends Controller
 
     public function funciones(string $pelicula, Request $request): View|RedirectResponse
     {
-        $pelicula = Pelicula::findOrFail($pelicula);
+        $pelicula = Pelicula::activas()->findOrFail($pelicula);
         $fechas = $pelicula->funciones()->orderBy('fecha')->pluck('fecha')->unique();
 
         $fechaSeleccionada = $request->input('fecha') ?: $fechas->first();

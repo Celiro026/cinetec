@@ -13,11 +13,16 @@ use Illuminate\View\View;
 class PeliculaController extends Controller
 {
     // Listar y buscar películas            
+       // Listar y buscar películas
     public function index(Request $request): View
     {
         $buscar = $request->input('buscar', '');
+        $estado = $request->input('estado');
 
         $peliculas = Pelicula::where('titulo', 'like', "%{$buscar}%")
+            ->when($estado, function ($consulta, $estado) {
+                $consulta->where('estado', $estado);
+            })
             ->orderBy('titulo')
             ->paginate(10)
             ->withQueryString();
