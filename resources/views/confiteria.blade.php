@@ -166,7 +166,7 @@
                             @if($producto->imagen)
 
                             <img
-                                src="{{ asset('storage/' . $producto->imagen) }}"
+                                src="{{ asset($producto->imagen) }}"
                                 alt="{{ $producto->nombre }}"
                                 class="h-full w-full object-contain transition duration-500 group-hover:scale-105"
                                 loading="lazy">
