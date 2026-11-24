@@ -8,7 +8,6 @@ use App\Models\ProductoConfiteria;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -332,191 +331,6 @@ class CompraController extends Controller
         ));
     }
 
-    public function pago(Request $request): View|RedirectResponse
-    {
-        $this->verificarCuentaActiva($request);
-        $datos = $this->validarSeleccion($request);
-        $funcion = Funcion::with(['pelicula', 'sala'])->findOrFail($datos['funcion_id']);
-        $asientos = $datos['asientos'];
-
-        $error = $this->verificarAsientos($funcion, $asientos);
-        if ($error) {
-            return redirect()->route('asientos', $funcion->id)->with('error', $error);
-        }
-
-        $totalEntradas = round(count($asientos) * (float) $funcion->precio_entrada, 2);
-        $carrito = $request->session()->get('confiteria', []);
-        $productosConfiteria = $this->obtenerProductosCarrito($carrito);
-        $totalConfiteria = round($productosConfiteria->sum('subtotal'), 2);
-        $total = round($totalEntradas + $totalConfiteria, 2);
-        $cliente = $request->user();
-
-        return view('compra.pago', compact(
-            'funcion', 'asientos', 'totalEntradas', 'productosConfiteria',
-            'totalConfiteria', 'total', 'cliente'
-        ));
-    }
-
-    public function confirmar(Request $request): RedirectResponse
-    {
-        $this->verificarCuentaActiva($request);
-
-        $datos = $request->validate([
-            'funcion_id' => ['required', 'integer', 'exists:funciones,id'],
-            'asientos' => ['required', 'array', 'min:1'],
-            'asientos.*' => ['required', 'string', 'distinct'],
-            'metodo_pago' => ['required', 'in:yape,plin,tarjeta'],
-        ]);
-
-        $cliente = $request->user();
-        $carrito = $request->session()->get('confiteria', []);
-
-        $compraId = DB::transaction(function () use ($datos, $cliente, $carrito) {
-            $funcion = Funcion::whereKey($datos['funcion_id'])->lockForUpdate()->firstOrFail();
-            $funcion->load('sala');
-
-            $error = $this->verificarAsientos($funcion, $datos['asientos']);
-            if ($error) {
-                throw ValidationException::withMessages(['asientos' => $error]);
-            }
-
-            $precioEntrada = (float) $funcion->precio_entrada;
-            $totalEntradas = round(count($datos['asientos']) * $precioEntrada, 2);
-            $totalConfiteria = 0;
-            $detalles = [];
-
-            $idsProductos = array_keys($carrito);
-            sort($idsProductos);
-
-            foreach ($idsProductos as $productoId) {
-                $cantidad = (int) ($carrito[$productoId] ?? 0);
-                if ($cantidad <= 0) {
-                    continue;
-                }
-
-                $producto = ProductoConfiteria::whereKey($productoId)->lockForUpdate()->first();
-
-                if (!$producto || $producto->estado !== 'activo') {
-                    throw ValidationException::withMessages([
-                        'confiteria' => 'Uno de los productos ya no está disponible.',
-                    ]);
-                }
-
-                if ($producto->stock < $cantidad) {
-                    throw ValidationException::withMessages([
-                        'confiteria' => "Stock insuficiente para {$producto->nombre}. Disponible: {$producto->stock}.",
-                    ]);
-                }
-
-                $precioUnitario = (float) $producto->precio;
-                $subtotal = round($cantidad * $precioUnitario, 2);
-                $totalConfiteria += $subtotal;
-
-                $detalles[] = [
-                    'producto' => $producto,
-                    'cantidad' => $cantidad,
-                    'precio_unitario' => $precioUnitario,
-                    'subtotal' => $subtotal,
-                ];
-            }
-
-            $totalConfiteria = round($totalConfiteria, 2);
-            $montoTotal = round($totalEntradas + $totalConfiteria, 2);
-            $ahora = now();
-
-            $id = DB::table('compras')->insertGetId([
-                'user_id' => $cliente->id,
-                'metodo_pago' => $datos['metodo_pago'],
-                'total_entradas' => $totalEntradas,
-                'total_confiteria' => $totalConfiteria,
-                'monto_total' => $montoTotal,
-                'estado' => 'pagada',
-                'created_at' => $ahora,
-                'updated_at' => $ahora,
-            ]);
-
-            foreach ($datos['asientos'] as $asiento) {
-                DB::table('detalle_entradas')->insert([
-                    'compra_id' => $id,
-                    'funcion_id' => $funcion->id,
-                    'asiento' => $asiento,
-                    'precio_unitario' => $precioEntrada,
-                    'qr_codigo' => (string) Str::uuid(),
-                    'estado' => 'vigente',
-                    'created_at' => $ahora,
-                    'updated_at' => $ahora,
-                ]);
-            }
-
-            foreach ($detalles as $detalle) {
-                $producto = $detalle['producto'];
-
-                DB::table('detalle_confiteria')->insert([
-                    'compra_id' => $id,
-                    'producto_id' => $producto->id,
-                    'cantidad' => $detalle['cantidad'],
-                    'precio_unitario' => $detalle['precio_unitario'],
-                    'subtotal' => $detalle['subtotal'],
-                    'created_at' => $ahora,
-                    'updated_at' => $ahora,
-                ]);
-
-                $nuevoStock = $producto->stock - $detalle['cantidad'];
-                $producto->stock = $nuevoStock;
-                if ($nuevoStock === 0) {
-                    $producto->estado = 'inactivo';
-                }
-                $producto->save();
-            }
-
-            return $id;
-        }, 3);
-
-        $request->session()->forget(['confiteria', 'compra']);
-
-        return redirect()->route('comprobante', ['compra' => $compraId]);
-    }
-
-    public function comprobante(Request $request, int $compra): View
-    {
-        $this->verificarCuentaActiva($request);
-
-        $registro = DB::table('compras')->where('id', $compra)->first();
-        abort_unless($registro, 404);
-        abort_unless((int) $registro->user_id === (int) $request->user()->id, 403);
-
-        $entradas = DB::table('detalle_entradas')
-            ->where('compra_id', $registro->id)
-            ->orderBy('asiento')
-            ->get();
-
-        abort_if($entradas->isEmpty(), 404);
-
-        $funcion = Funcion::with(['pelicula', 'sala'])->findOrFail($entradas->first()->funcion_id);
-
-        $productosConfiteria = DB::table('detalle_confiteria')
-            ->join('productos_confiteria', 'detalle_confiteria.producto_id', '=', 'productos_confiteria.id')
-            ->where('detalle_confiteria.compra_id', $registro->id)
-            ->select(
-                'productos_confiteria.nombre',
-                'detalle_confiteria.cantidad',
-                'detalle_confiteria.precio_unitario',
-                'detalle_confiteria.subtotal'
-            )
-            ->get();
-
-        $cliente = $request->user();
-        $numeroComprobante = 'B001-' . str_pad((string) $registro->id, 8, '0', STR_PAD_LEFT);
-        $asientos = $entradas->pluck('asiento')->all();
-        $total = (float) $registro->monto_total;
-        $metodo = $registro->metodo_pago;
-        $compra = $registro;
-
-        return view('compra.comprobante', compact(
-            'cliente', 'compra', 'numeroComprobante', 'funcion', 'asientos',
-            'productosConfiteria', 'total', 'metodo'
-        ));
-    }
 
     private function obtenerProductosCarrito(array $carrito)
     {
@@ -543,12 +357,7 @@ class CompraController extends Controller
         ]);
     }
 
-    private function verificarCuentaActiva(Request $request): void
-    {
-        abort_unless($request->user(), 401);
-        abort_if($request->user()->estado !== 'activo', 403, 'La cuenta está inactiva.');
-    }
-
+   
     private function verificarAsientos(Funcion $funcion, array $asientos): ?string
     {
         $filas = ['A', 'B', 'C', 'D', 'E', 'F'];

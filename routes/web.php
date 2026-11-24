@@ -28,6 +28,11 @@ use Illuminate\Support\Facades\Route;
 
 // CONTROLADOR DE PERFIL Y COMPRAS DEL CLIENTE
 use App\Http\Controllers\ClienteController;
+// CONTROLADOR DE PAGO
+use App\Http\Controllers\PagoController;
+use App\Http\Controllers\ComprobanteController;
+// CONTROLADOR DE CÓDIGO QR
+use App\Http\Controllers\CodigoQrController;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,21 +115,23 @@ Route::view('/prueba-layout', 'prueba-layout');
 |
 */
 
+
 Route::middleware(['auth'])->group(function () {
 
     // Mostrar formulario de pago.
-    Route::get('/pago', [CompraController::class, 'pago'])
+    Route::get('/pago', [PagoController::class, 'pago'])
         ->name('pago');
 
     // Confirmar y registrar compra.
-    Route::post('/confirmar', [CompraController::class, 'confirmar'])
+    Route::post('/confirmar', [PagoController::class, 'confirmar'])
         ->name('confirmar');
 
     // Consultar comprobante de una compra registrada.
-    Route::get('/comprobante/{compra}', [CompraController::class, 'comprobante'])
+    Route::get('/comprobante/{compra}', [ComprobanteController::class, 'comprobante'])
         ->whereNumber('compra')
         ->name('comprobante');
 });
+
 
 
 /*
@@ -151,7 +158,7 @@ Route::prefix('admin')
             PeliculaController::class
         );
 
-    /*
+        /*
          * CRUD 2: FUNCIONES
          *
          * Permite programar películas, salas,
@@ -259,3 +266,7 @@ Route::middleware('auth')->group(function () {
         ->name('cliente.compras');
 
 });
+
+// Ruta para generar códigos QR
+Route::get('/codigo-qr/{referencia}', [CodigoQrController::class, 'generar'])
+    ->name('codigo-qr.generar');

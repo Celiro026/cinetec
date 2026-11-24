@@ -46,7 +46,7 @@
 
                 <p class="mt-2 text-sm text-gray-300">
                     Emitido:
-                    {{ \Carbon\Carbon::parse($compra->created_at)->format('d/m/Y H:i') }}
+                    {{ \Carbon\Carbon::parse($compra->created_at)->timezone('America/Lima')->format('d/m/Y H:i') }}
                 </p>
 
             </div>
