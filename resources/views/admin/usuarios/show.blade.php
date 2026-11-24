@@ -70,7 +70,7 @@
 
         @if($usuario->estado === 'activo')
 
-            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+            <span class="bg-[#0F9BA8] text-white px-3 py-1 rounded-full text-sm">
                 Activo
             </span>
 

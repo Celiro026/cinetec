@@ -21,7 +21,7 @@
 
     {{-- MENSAJES --}}
     @if (session('success'))
-        <div class="mb-5 rounded-lg bg-green-100 border border-green-300 p-4 text-green-700">
+        <div class="mb-5 rounded-lg bg-[#0F9BA8] border border-[#0F9BA8] p-4 text-white">
             {{ session('success') }}
         </div>
     @endif
@@ -215,7 +215,7 @@
 
                                 @else
 
-                                    <span class="inline-block w-fit bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
+                                    <span class="inline-block w-fit bg-[#0F9BA8] text-white px-3 py-1 rounded-full text-xs font-medium">
                                         Stock normal
                                     </span>
 
@@ -230,7 +230,7 @@
 
                             @if ($producto->estado == 'activo')
 
-                                <span class="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                <span class="inline-block bg-[#0F9BA8] text-white px-3 py-1 rounded-full text-sm">
                                     Activo
                                 </span>
 
@@ -289,7 +289,7 @@
                                         @method('PATCH')
 
                                         <button type="submit"
-                                                class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm transition">
+                                                class="bg-[#0F9BA8] hover:bg-[#0b7f8a] text-white px-3 py-2 rounded-lg text-sm transition">
                                             Reactivar
                                         </button>
 

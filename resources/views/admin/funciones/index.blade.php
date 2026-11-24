@@ -23,7 +23,7 @@
 
     {{-- MENSAJES --}}
     @if (session('success'))
-        <div class="mb-4 rounded-lg bg-green-100 p-4 text-green-800">
+        <div class="mb-4 rounded-lg bg-[#0F9BA8] p-4 text-white">
             {{ session('success') }}
         </div>
     @endif
@@ -69,12 +69,12 @@
             </select>
 
             <button type="submit"
-                    class="rounded-lg bg-[#214653] px-5 py-3 text-white">
+                    class="rounded-lg bg-[#214653] px-5 py-3 text-white transition hover:bg-[#102A36]">
                 Filtrar
             </button>
 
             <a href="{{ route('admin.funciones.index') }}"
-               class="rounded-lg bg-gray-200 px-5 py-3">
+               class="rounded-lg bg-gray-200 px-5 py-3 transition hover:bg-gray-300">
                 Limpiar
             </a>
 
@@ -142,7 +142,7 @@
                             {{-- ESTADO --}}
                             <td class="p-3">
 
-                                <span class="rounded-full px-3 py-1 {{ $funcion->estado === 'activa' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                <span class="rounded-full px-3 py-1 {{ $funcion->estado === 'activa' ? 'bg-[#0F9BA8] text-white' : 'bg-red-100 text-red-800' }}">
                                     {{ ucfirst($funcion->estado) }}
                                 </span>
 
@@ -155,7 +155,7 @@
 
                                     {{-- VER DETALLE --}}
                                     <a href="{{ route('admin.funciones.show', $funcion) }}"
-                                       class="rounded bg-[#F28C45] px-3 py-2 text-white">
+                                       class="rounded bg-[#F28C45] px-3 py-2 text-white transition hover:bg-[#E67832]">
                                         Ver
                                     </a>
 
@@ -164,7 +164,7 @@
 
                                         {{-- EDITAR --}}
                                         <a href="{{ route('admin.funciones.edit', $funcion) }}"
-                                           class="rounded bg-[#214653] px-3 py-2 text-white">
+                                           class="rounded bg-[#214653] px-3 py-2 text-white transition hover:bg-[#102A36]">
                                             Editar
                                         </a>
 
@@ -177,7 +177,7 @@
                                             @method('DELETE')
 
                                             <button type="submit"
-                                                    class="rounded bg-red-600 px-3 py-2 text-white">
+                                                    class="rounded bg-red-600 px-3 py-2 text-white transition hover:bg-red-700">
                                                 Cancelar
                                             </button>
 

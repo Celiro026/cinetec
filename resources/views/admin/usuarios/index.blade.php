@@ -34,7 +34,7 @@
 
     {{-- Mensaje de éxito --}}
     @if(session('success'))
-        <div class="bg-green-100 text-green-700 p-4 rounded-lg mb-5">
+        <div class="bg-[#0F9BA8] text-white p-4 rounded-lg mb-5">
             {{ session('success') }}
         </div>
     @endif
@@ -142,7 +142,7 @@
 
                             @if($usuario->estado === 'activo')
 
-                                <span class="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                <span class="inline-block bg-[#0F9BA8] text-white px-3 py-1 rounded-full text-sm">
                                     Activo
                                 </span>
 
@@ -211,7 +211,7 @@
 
                                         <button type="submit"
                                                 onclick="return confirm('¿Deseas reactivar este usuario?')"
-                                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm">
+                                                class="bg-[#0F9BA8] hover:bg-[#0b7f8a] text-white px-4 py-2 rounded-lg text-sm">
                                             Activar
                                         </button>
 
