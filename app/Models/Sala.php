@@ -14,7 +14,12 @@ class Sala extends Model
         'filas',
         'columnas',
         'capacidad',
+        'asientos_bloqueados',
         'estado',
+    ];
+
+    protected $casts = [
+        'asientos_bloqueados' => 'array',
     ];
 
     // Una sala tiene muchas funciones.

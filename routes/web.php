@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\PeliculaController;
 use App\Http\Controllers\Admin\ProductoConfiteriaController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Admin\FuncionController;
+use App\Http\Controllers\Admin\SalaController;
 
 // CONTROLADOR DE COMPRA DE ENTRADAS
 use App\Http\Controllers\CompraController;
@@ -200,6 +201,20 @@ Route::prefix('admin')
             '/productos-confiteria/{productos_confiteria}/activar',
             [ProductoConfiteriaController::class, 'activar']
         )->name('productos-confiteria.activar');
+
+        /*
+        * CRUD: SALAS
+        */
+        Route::resource('salas', SalaController::class);
+
+        /*
+        * REACTIVAR SALA
+        */
+        Route::patch(
+            '/salas/{sala}/activar',
+            [SalaController::class, 'activar']
+        )->name('salas.activar');
+
     });
 
 
