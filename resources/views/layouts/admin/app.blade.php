@@ -96,6 +96,26 @@
 
                 </a>
 
+                <!-- SALAS -->
+                <a href="{{ route('admin.salas.index') }}"
+                    title="Salas"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#214653] transition">
+
+                    <svg class="w-6 h-6 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="12" rx="2" />
+                        <path d="M7 20h10M12 16v4" />
+                    </svg>
+
+                    <span class="sidebar-label">
+                        Salas
+                    </span>
+                </a>
 
 
                 <!-- CONFITERÍA -->
