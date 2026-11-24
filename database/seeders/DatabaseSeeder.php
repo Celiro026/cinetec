@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             PeliculaSeeder::class,
             SalaSeeder::class,
             FuncionSeeder::class,
+            ProductoConfiteriaSeeder::class,
         ]);
     }
 }
