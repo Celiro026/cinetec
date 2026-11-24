@@ -40,17 +40,97 @@
         <div class="flex items-center gap-3">
 
             @auth
-                <!-- Usuario con sesión iniciada: cerrar sesión -->
-                <form method="POST" action="{{ route('logout') }}" class="hidden md:block">
-                    @csrf
+                                <!-- Usuario con sesión: menú de perfil -->
+                <details data-menu-usuario class="group relative hidden md:block">
 
-                    <button type="submit"
-                            class="rounded-full border-2 border-[#102A36]
-                                   px-5 py-2 font-semibold text-[#102A36]
-                                   transition hover:bg-[#102A36] hover:text-white">
-                        Cerrar sesión
-                    </button>
-                </form>
+                    <summary
+                        class="flex cursor-pointer list-none items-center gap-2 rounded-full border-2 border-[#102A36]
+                               px-4 py-2 font-semibold text-[#102A36] transition
+                               hover:bg-[#102A36] hover:text-white [&::-webkit-details-marker]:hidden">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24"
+                             class="h-5 w-5"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M5 21a7 7 0 0 1 14 0"/>
+                        </svg>
+
+                        {{-- Primer nombre del usuario --}}
+                        <span class="max-w-[8rem] truncate">
+                            {{ explode(' ', auth()->user()->name)[0] }}
+                        </span>
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24"
+                             class="h-4 w-4 transition group-open:rotate-180"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+
+                    </summary>
+
+                    {{-- Menú desplegable --}}
+                    <div class="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+
+                        <div class="border-b border-gray-100 px-4 py-3">
+                            <p class="truncate text-sm font-bold text-[#102A36]">
+                                {{ auth()->user()->name }}
+                            </p>
+                            <p class="truncate text-xs text-gray-500">
+                                {{ auth()->user()->email }}
+                            </p>
+                        </div>
+
+                        <a href="{{ route('cliente.perfil') }}"
+                           class="block px-4 py-3 text-sm font-semibold text-[#102A36] transition hover:bg-gray-100">
+                            Mi perfil
+                        </a>
+
+                        <a href="{{ route('cliente.compras') }}"
+                           class="block px-4 py-3 text-sm font-semibold text-[#102A36] transition hover:bg-gray-100">
+                            Mis compras
+                        </a>
+
+                        {{-- Solo para el administrador --}}
+                        @if (auth()->user()->hasRole('Administrador'))
+                            <a href="{{ route('admin.peliculas.index') }}"
+                               class="block px-4 py-3 text-sm font-semibold text-[#102A36] transition hover:bg-gray-100">
+                                Administración
+                            </a>
+                        @endif
+
+                        <form method="POST" action="{{ route('logout') }}" class="border-t border-gray-100">
+                            @csrf
+
+                            <button type="submit"
+                                    class="block w-full px-4 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                                Cerrar sesión
+                            </button>
+                        </form>
+
+                    </div>
+
+                </details>
+
+                {{-- Cierra el menú al hacer clic fuera de él --}}
+                <script>
+                    document.addEventListener('click', function (e) {
+                        document.querySelectorAll('details[data-menu-usuario][open]').forEach(function (menu) {
+                            if (!menu.contains(e.target)) {
+                                menu.removeAttribute('open');
+                            }
+                        });
+                    });
+                </script>
             @else
                 <!-- Sin sesión - Mi cuenta: texto e icono en computadora -->
                 <a href="{{ url('/login') }}"
@@ -195,12 +275,29 @@
             </a>
 
             @auth
-                <!-- Cerrar sesión también en el menú del celular -->
+                <!-- Mi cuenta en el menú del celular -->
+                <a href="{{ route('cliente.perfil') }}"
+                   class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+                    Mi perfil
+                </a>
+
+                <a href="{{ route('cliente.compras') }}"
+                   class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+                    Mis compras
+                </a>
+
+                @if (auth()->user()->hasRole('Administrador'))
+                    <a href="{{ route('admin.peliculas.index') }}"
+                       class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+                        Administración
+                    </a>
+                @endif
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
 
                     <button type="submit"
-                            class="font-semibold text-[#102A36] transition hover:text-[#0F9BA8]">
+                            class="font-semibold text-red-600 transition hover:text-red-700">
                         Cerrar sesión
                     </button>
                 </form>

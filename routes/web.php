@@ -26,6 +26,8 @@ use App\Http\Controllers\CompraController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+// CONTROLADOR DE PERFIL Y COMPRAS DEL CLIENTE
+use App\Http\Controllers\ClienteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -245,3 +247,15 @@ Route::middleware('auth')
             ->route('cartelera');
     })
     ->name('panel');
+    
+
+    // Perfil del cliente: requiere sesión iniciada
+Route::middleware('auth')->group(function () {
+
+    Route::get('/perfil', [ClienteController::class, 'perfil'])
+        ->name('cliente.perfil');
+
+    Route::get('/mis-compras', [ClienteController::class, 'compras'])
+        ->name('cliente.compras');
+
+});
