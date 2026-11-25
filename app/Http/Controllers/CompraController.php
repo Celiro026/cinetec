@@ -382,7 +382,8 @@ class CompraController extends Controller
 
         $yaOcupados = DB::table('detalle_entradas')
             ->where('funcion_id', $funcion->id)
-            ->whereIn('estado', ['vigente', 'usado'])
+            // Considerar ocupados los asientos de entradas vigentes y utilizadas
+            ->whereIn('estado', ['vigente', 'utilizada'])
             ->whereIn('asiento', $asientos)
             ->pluck('asiento')
             ->toArray();

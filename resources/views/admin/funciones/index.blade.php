@@ -8,7 +8,7 @@
 @section('content')
 
     {{-- ENCABEZADO --}}
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
 
         <h2 class="text-3xl font-bold text-[#102A36]">
             Administración de funciones
@@ -31,6 +31,13 @@
     @if (session('error'))
         <div class="mb-4 rounded-lg bg-red-100 p-4 text-red-800">
             {{ session('error') }}
+        </div>
+    @endif
+
+    {{-- ERRORES DE VALIDACIÓN --}}
+    @if ($errors->any())
+        <div class="mb-4 rounded-lg bg-red-100 p-4 text-red-800">
+            {{ $errors->first() }}
         </div>
     @endif
 
@@ -159,26 +166,49 @@
                                         Ver
                                     </a>
 
-                                    {{-- SOLO FUNCIONES ACTIVAS --}}
+                                    {{-- ACCIONES SEGÚN EL ESTADO --}}
                                     @if ($funcion->estado === 'activa')
 
-                                        {{-- EDITAR --}}
+                                        {{-- EDITAR FUNCIÓN ACTIVA --}}
                                         <a href="{{ route('admin.funciones.edit', $funcion) }}"
                                            class="rounded bg-[#214653] px-3 py-2 text-white transition hover:bg-[#102A36]">
                                             Editar
                                         </a>
 
-                                        {{-- CANCELAR --}}
-                                        <form action="{{ route('admin.funciones.destroy', $funcion) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('¿Cancelar esta función?')">
-
+                                        {{-- CANCELAR FUNCIÓN ACTIVA --}}
+                                        <form
+                                            action="{{ route('admin.funciones.destroy', $funcion) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('¿Deseas cancelar esta función?')"
+                                        >
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit"
-                                                    class="rounded bg-red-600 px-3 py-2 text-white transition hover:bg-red-700">
+                                            <button
+                                                type="submit"
+                                                class="rounded bg-red-600 px-3 py-2 text-white transition hover:bg-red-700"
+                                            >
                                                 Cancelar
+                                            </button>
+
+                                        </form>
+
+                                    @elseif ($funcion->estado === 'cancelada')
+
+                                        {{-- REABRIR FUNCIÓN CANCELADA --}}
+                                        <form
+                                            action="{{ route('admin.funciones.reactivar', $funcion) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('¿Deseas reabrir esta función?')"
+                                        >
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button
+                                                type="submit"
+                                                class="rounded bg-green-600 px-3 py-2 text-white transition hover:bg-green-700"
+                                            >
+                                                Reabrir
                                             </button>
 
                                         </form>

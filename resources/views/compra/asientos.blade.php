@@ -4,7 +4,8 @@
 <x-layout-cinetec>
 
     {{-- 1. ENCABEZADO --}}
-    <header class="bg-[#0F9BA8] px-6 py-6 text-white">
+   {{-- Encabezado azul petróleo de CineTec --}}
+    <header class="bg-[#102A36] px-6 py-6 text-white">
         <div class="mx-auto max-w-6xl">
             <h1 class="text-3xl font-bold">
                 Selecciona tus asientos
@@ -26,9 +27,11 @@
                 1. Película y función
             </span>
 
-            <span class="rounded-full bg-[#0F9BA8] px-4 py-2 text-white shadow-sm">
+            {{-- PASO 2: Selección de asientos (ACTIVO) --}}
+            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
                 2. Asientos
             </span>
+
 
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 3. Confitería

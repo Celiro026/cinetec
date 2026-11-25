@@ -1,7 +1,9 @@
 <x-layout-cinetec>
 
     {{-- ENCABEZADO --}}
-    <header class="bg-[#102A36] px-6 py-7 text-white">
+{{-- Encabezado azul petróleo de CineTec --}}
+    <header class="bg-[#102A36] px-6 py-6 text-white">
+
         <div class="mx-auto max-w-6xl">
             <p class="mb-1 text-sm font-semibold uppercase tracking-widest text-white/80">
                 CINETEC · CHECKOUT
@@ -15,22 +17,33 @@
 
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
 
-        {{-- PASOS --}}
-        <div class="mb-8 flex flex-wrap items-center justify-start gap-3 text-sm">
-            <span class="rounded-full bg-white px-4 py-2 text-gray-700 shadow">
+
+        {{-- INDICADOR DE PROGRESO: 5 ETAPAS --}}
+        <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
+
+            {{-- Paso 1: Película y función --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 1. Película y función
             </span>
 
-            <span class="rounded-full bg-white px-4 py-2 text-gray-700 shadow">
+            {{-- Paso 2: Asientos --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 2. Asientos
             </span>
 
-            <span class="rounded-full bg-white px-4 py-2 text-gray-700 shadow">
+            {{-- Paso 3: Confitería --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 3. Confitería
             </span>
 
-            <span class="rounded-full bg-white px-4 py-2 text-gray-700 shadow">
+            {{-- Paso 4: Carrito --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 4. Carrito
+            </span>
+
+            {{-- Paso 5: Pago (ACTIVO) --}}
+            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
+                5. Pago
             </span>
 
             <span class="rounded-full bg-[#102A36] px-4 py-2 font-bold text-white shadow">
@@ -38,7 +51,29 @@
             </span>
         </div>
 
-        {{-- ERRORES --}}
+
+        {{-- DATOS DEL COMPRADOR AUTENTICADO --}}
+        {{-- Los datos se obtienen de la sesión. --}}
+        {{-- El navegador no puede seleccionar el user_id. --}}
+        <section class="mb-6 rounded-lg bg-white p-6 shadow-md">
+
+            <h2 class="mb-4 text-xl font-bold text-petroleo">
+                Datos del comprador
+            </h2>
+
+            <p class="mb-2">
+                <strong>Nombre:</strong>
+                {{ $cliente->name }}
+            </p>
+
+            <p>
+                <strong>Correo:</strong>
+                {{ $cliente->email }}
+            </p>
+
+        </section>
+
+        {{-- ERRORES DE VALIDACIÓN --}}
         @if ($errors->any())
         <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
             <p class="mb-2 font-bold">No se pudo completar la operación:</p>

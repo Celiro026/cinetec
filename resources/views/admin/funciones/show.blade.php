@@ -32,7 +32,7 @@
                 </dt>
 
                 <dd class="font-bold">
-                    {{ $funcione->pelicula?->titulo ?? 'No disponible' }}
+                    {{ $funcion->pelicula?->titulo ?? 'No disponible' }}
                 </dd>
 
             </div>
@@ -45,7 +45,7 @@
                 </dt>
 
                 <dd class="font-bold">
-                    {{ $funcione->sala?->nombre_sala ?? 'No disponible' }}
+                    {{ $funcion->sala?->nombre_sala ?? 'No disponible' }}
                 </dd>
 
             </div>
@@ -58,7 +58,7 @@
                 </dt>
 
                 <dd class="font-bold">
-                    {{ \Carbon\Carbon::parse($funcione->fecha)->format('d/m/Y') }}
+                    {{ \Carbon\Carbon::parse($funcion->fecha)->format('d/m/Y') }}
                 </dd>
 
             </div>
@@ -71,10 +71,10 @@
                 </dt>
 
                 <dd class="font-bold">
-                    {{ substr($funcione->hora_inicio, 0, 5) }}
+                    {{ substr($funcion->hora_inicio, 0, 5) }}
                     –
-                    {{ $funcione->hora_fin
-                        ? substr($funcione->hora_fin, 0, 5)
+                    {{ $funcion->hora_fin
+                        ? substr($funcion->hora_fin, 0, 5)
                         : 'No registrado' }}
                 </dd>
 
@@ -88,7 +88,7 @@
                 </dt>
 
                 <dd class="font-bold">
-                    S/ {{ number_format($funcione->precio_entrada, 2) }}
+                    S/ {{ number_format($funcion->precio_entrada, 2) }}
                 </dd>
 
             </div>
@@ -101,7 +101,7 @@
                 </dt>
 
                 <dd class="font-bold">
-                    {{ ucfirst($funcione->estado) }}
+                    {{ ucfirst($funcion->estado) }}
                 </dd>
 
             </div>
@@ -125,7 +125,7 @@
         <div class="mt-8 flex flex-wrap gap-3">
 
             {{-- EDITAR SOLO SI ESTÁ ACTIVA Y SIN ENTRADAS --}}
-            @if ($funcione->estado === 'activa' && $entradasVendidas === 0)
+            @if ($funcion->estado === 'activa' && $entradasVendidas === 0)
 
                 <a href="{{ route('admin.funciones.edit', $funcione) }}"
                    class="rounded-lg bg-[#F28C45] px-6 py-3 text-white hover:bg-[#E67832]">

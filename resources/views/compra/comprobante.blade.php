@@ -115,6 +115,76 @@
 
             </section>
 
+            
+            {{-- CÓDIGOS QR DE LAS ENTRADAS --}}
+            <section class="mt-6 border-b pb-6">
+
+                <h2 class="mb-4 text-xl font-bold text-[#102A36]">
+                    Códigos QR de tus entradas
+                </h2>
+
+                <p class="mb-5 text-sm text-gray-600">
+                    Cada entrada tiene un código QR único.
+                </p>
+
+                {{-- Recorrer las entradas registradas en la compra --}}
+                @foreach ($entradas as $entrada)
+
+                    @php
+                        // Configurar el tamaño y formato del QR
+                        $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                            new \BaconQrCode\Renderer\RendererStyle\RendererStyle(180),
+                            new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+                        );
+
+                        // Crear el generador QR
+                        $writer = new \BaconQrCode\Writer($renderer);
+
+                        // Convertir el código único de la entrada en un QR
+                        $imagenQR = $writer->writeString(
+                            $entrada->qr_codigo
+                        );
+
+                        // Preparar la imagen para mostrarla en HTML
+                        $qrBase64 = base64_encode($imagenQR);
+                    @endphp
+
+                    <div class="mb-5 rounded-xl border p-5 text-center">
+
+                        {{-- Identificar el asiento --}}
+                        <h3 class="mb-3 font-bold text-[#102A36]">
+                            Entrada - Asiento {{ $entrada->asiento }}
+                        </h3>
+
+                        {{-- Mostrar el QR generado --}}
+                        <img
+                            src="data:image/svg+xml;base64,{{ $qrBase64 }}"
+                            alt="QR del asiento {{ $entrada->asiento }}"
+                            class="mx-auto h-44 w-44"
+                        >
+
+                        {{-- Número de comprobante de la compra --}}
+                        <p class="mt-3 text-sm font-semibold">
+                            Comprobante: {{ $numeroComprobante }}
+                        </p>
+
+                        {{-- Identificador único de la entrada --}}
+                        <p class="mt-1 break-all text-xs text-gray-500">
+                            Código de entrada: {{ $entrada->qr_codigo }}
+                        </p>
+
+                        {{-- Mostrar el estado actual de la entrada --}}
+                        <p class="mt-3 text-sm text-gray-600">
+                            Estado: {{ ucfirst($entrada->estado) }}
+                        </p>
+
+                    </div>
+
+                @endforeach
+
+            </section>
+
+
             {{-- RESUMEN DE COMPRA --}}
             <section class="mt-6">
 
@@ -174,17 +244,27 @@
 
             </section>
 
-            {{-- BOTÓN VOLVER AL INICIO --}}
-            <div class="mt-8 flex flex-wrap justify-center gap-3 print:hidden">
 
+            {{-- BOTONES DEL COMPROBANTE --}}
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4 print:hidden">
+
+                {{-- Regresar a la página principal --}}
                 <a href="{{ route('inicio') }}"
-                   class="rounded-lg bg-[#F28C45] px-6 py-3 font-bold text-white hover:bg-[#E67832]">
-
+                class="flex min-h-12 w-64 items-center justify-center rounded-lg bg-[#F28C45] px-5 py-3 text-center font-bold text-white hover:bg-[#E67832]">
                     Volver al inicio
-
                 </a>
 
+                {{-- Abrir la opción para guardar como PDF --}}
+                <button
+                    type="button"
+                    onclick="window.print()"
+                    class="flex min-h-12 w-64 items-center justify-center rounded-lg bg-[#0F9BA8] px-5 py-3 text-center font-bold text-white hover:bg-[#214653]">
+                    Descargar comprobante PDF
+                </button>
+
             </div>
+
+
 
         </div>
 
