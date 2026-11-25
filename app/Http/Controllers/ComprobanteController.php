@@ -77,16 +77,19 @@ class ComprobanteController extends Controller
 
         $compra = $registro;
 
+
         return view('compra.comprobante', compact(
             'cliente',
             'compra',
             'numeroComprobante',
             'funcion',
             'asientos',
+            'entradas', // Envía las entradas y sus QR a la vista.
             'productosConfiteria',
             'total',
             'metodo'
         ));
+
     }
 
     /**
