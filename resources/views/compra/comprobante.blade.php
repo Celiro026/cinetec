@@ -115,72 +115,63 @@
 
             </section>
 
-            
-            {{-- CÓDIGOS QR DE LAS ENTRADAS --}}
+            {{-- CÓDIGO QR ÚNICO POR COMPRA --}}
             <section class="mt-6 border-b pb-6">
 
                 <h2 class="mb-4 text-xl font-bold text-[#102A36]">
-                    Códigos QR de tus entradas
+                    Código QR de tu compra
                 </h2>
 
                 <p class="mb-5 text-sm text-gray-600">
-                    Cada entrada tiene un código QR único.
+                    Este comprobante incluye todas tus entradas.
                 </p>
 
-                {{-- Recorrer las entradas registradas en la compra --}}
-                @foreach ($entradas as $entrada)
+                @php
+                    // Reunir el comprobante y los asientos en un solo código.
+                    $contenidoQR = 'CineTec | Comprobante: '
+                        . $numeroComprobante
+                        . ' | Asientos: '
+                        . implode(', ', $asientos);
 
-                    @php
-                        // Configurar el tamaño y formato del QR
-                        $renderer = new \BaconQrCode\Renderer\ImageRenderer(
-                            new \BaconQrCode\Renderer\RendererStyle\RendererStyle(180),
-                            new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
-                        );
+                    // Configurar la imagen del código QR.
+                    $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                        new \BaconQrCode\Renderer\RendererStyle\RendererStyle(180),
+                        new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+                    );
 
-                        // Crear el generador QR
-                        $writer = new \BaconQrCode\Writer($renderer);
+                    // Generar un único QR para toda la compra.
+                    $writer = new \BaconQrCode\Writer($renderer);
 
-                        // Convertir el código único de la entrada en un QR
-                        $imagenQR = $writer->writeString(
-                            $entrada->qr_codigo
-                        );
+                    $imagenQR = $writer->writeString($contenidoQR);
 
-                        // Preparar la imagen para mostrarla en HTML
-                        $qrBase64 = base64_encode($imagenQR);
-                    @endphp
+                    $qrBase64 = base64_encode($imagenQR);
+                @endphp
 
-                    <div class="mb-5 rounded-xl border p-5 text-center">
+                <div class="mb-5 rounded-xl border p-5 text-center">
 
-                        {{-- Identificar el asiento --}}
-                        <h3 class="mb-3 font-bold text-[#102A36]">
-                            Entrada - Asiento {{ $entrada->asiento }}
-                        </h3>
+                    {{-- QR ÚNICO --}}
+                    <img
+                        src="data:image/svg+xml;base64,{{ $qrBase64 }}"
+                        alt="Código QR de la compra"
+                        class="mx-auto h-44 w-44"
+                    >
 
-                        {{-- Mostrar el QR generado --}}
-                        <img
-                            src="data:image/svg+xml;base64,{{ $qrBase64 }}"
-                            alt="QR del asiento {{ $entrada->asiento }}"
-                            class="mx-auto h-44 w-44"
-                        >
+                    {{-- NÚMERO DE COMPROBANTE --}}
+                    <p class="mt-3 text-sm font-semibold">
+                        Comprobante: {{ $numeroComprobante }}
+                    </p>
 
-                        {{-- Número de comprobante de la compra --}}
-                        <p class="mt-3 text-sm font-semibold">
-                            Comprobante: {{ $numeroComprobante }}
-                        </p>
+                    {{-- ASIENTOS COMPRADOS --}}
+                    <p class="mt-2 text-sm text-gray-600">
+                        Asientos: {{ implode(', ', $asientos) }}
+                    </p>
 
-                        {{-- Identificador único de la entrada --}}
-                        <p class="mt-1 break-all text-xs text-gray-500">
-                            Código de entrada: {{ $entrada->qr_codigo }}
-                        </p>
+                    {{-- CANTIDAD DE ENTRADAS --}}
+                    <p class="mt-1 text-sm text-gray-600">
+                        Total de entradas: {{ count($asientos) }}
+                    </p>
 
-                        {{-- Mostrar el estado actual de la entrada --}}
-                        <p class="mt-3 text-sm text-gray-600">
-                            Estado: {{ ucfirst($entrada->estado) }}
-                        </p>
-
-                    </div>
-
-                @endforeach
+                </div>
 
             </section>
 
