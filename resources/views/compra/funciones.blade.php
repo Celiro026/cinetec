@@ -5,11 +5,8 @@
 
 <x-layout-cinetec>
 
-    {{-- ============================================ --}}
-    {{-- 1. ENCABEZADO DE LA PÁGINA                    --}}
-    {{-- ============================================ --}}
-
-    <header class="bg-marca px-6 py-6 text-white">
+    {{-- Encabezado azul petróleo --}}
+    <header class="bg-[#102A36] px-6 py-6 text-white">
 
         <div class="mx-auto max-w-6xl">
 
@@ -38,29 +35,37 @@
         {{-- ETAPA ACTUAL: PELÍCULA Y FUNCIÓN         --}}
         {{-- ======================================== --}}
 
+
+        {{-- INDICADOR DE PROGRESO DE COMPRA --}}
         <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
 
-            {{-- Primera etapa activa --}}
-            <span class="rounded-full bg-marca px-4 py-2 text-white shadow-sm">
+            {{-- PASO 1: Película y función (ACTIVO) --}}
+            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
                 1. Película y función
             </span>
 
-            {{-- Segunda etapa --}}
+            {{-- PASO 2: Selección de asientos --}}
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 2. Asientos
             </span>
 
-            {{-- Tercera etapa --}}
+            {{-- PASO 3: Selección de confitería --}}
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                3. Carrito
+                3. Confitería
             </span>
 
-            {{-- Cuarta etapa --}}
+            {{-- PASO 4: Resumen del carrito --}}
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                4. Pago
+                4. Carrito
+            </span>
+
+            {{-- PASO 5: Pago --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
+                5. Pago
             </span>
 
         </div>
+
 
 
         {{-- ======================================== --}}
@@ -158,12 +163,15 @@
                     </label>
 
 
-                    {{-- Fechas disponibles en MySQL --}}
+
+                    {{-- Actualizar automáticamente los horarios al cambiar la fecha --}}
                     <select
                         id="fecha"
                         name="fecha"
+                        onchange="this.form.submit()"
                         class="w-full rounded-lg border border-gray-300 bg-crema px-4 py-3 text-petroleo"
                     >
+
 
                         @forelse ($fechas as $fecha)
 
@@ -186,14 +194,6 @@
 
                     </select>
 
-
-                    {{-- Consulta los horarios de la fecha seleccionada --}}
-                    <button
-                        type="submit"
-                        class="mt-3 w-full rounded-lg border border-marca px-4 py-2 font-semibold text-marca hover:bg-marca hover:text-white"
-                    >
-                        Ver horarios
-                    </button>
 
                 </form>
 
@@ -246,7 +246,7 @@
                                     type="radio"
                                     name="funcion_id"
                                     value="{{ $funcion->id }}"
-                                    class="mr-1 accent-[#0F9BA8]"
+                                    class="mr-1 accent-[#102A36]"
                                     required
                                 >
 
@@ -275,7 +275,7 @@
 
                         <button
                             type="submit"
-                            class="mt-6 w-full rounded-lg bg-marca px-5 py-3 font-semibold text-white hover:bg-petroleo"
+                            class="mt-6 w-full rounded-lg bg-[#102A36] px-5 py-3 font-semibold text-white hover:bg-[#214653]"
                         >
                             Elegir asientos →
                         </button>

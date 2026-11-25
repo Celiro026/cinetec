@@ -265,6 +265,59 @@ class FuncionController extends Controller
             );
     }
 
+/**
+ * REACTIVAR UNA FUNCIÓN CANCELADA
+ *
+ * Verifica fecha, hora y disponibilidad
+ * antes de cambiar su estado a activa.
+ */
+public function reactivar(Funcion $funcion): RedirectResponse
+{
+    // Verificar que la función esté cancelada.
+    if ($funcion->estado !== 'cancelada') {
+        return back()->with(
+            'error',
+            'Esta función ya se encuentra activa.'
+        );
+    }
+
+    // Obtener los datos originales de la función.
+    $datos = [
+        'pelicula_id' => $funcion->pelicula_id,
+        'sala_id' => $funcion->sala_id,
+        'fecha' => Carbon::parse($funcion->fecha)->format('Y-m-d'),
+        'hora_inicio' => substr($funcion->hora_inicio, 0, 5),
+        'precio_entrada' => $funcion->precio_entrada,
+    ];
+
+        // Impedir reactivar funciones con fecha u hora pasada.
+        $this->validarHoraFutura(
+            $datos['fecha'],
+            $datos['hora_inicio']
+        );
+
+        // Validar película, sala y cruce de horarios.
+        // Excluye el registro que se está reactivando.
+        $this->comprobarDisponibilidad(
+            $datos,
+            $funcion->id
+        );
+
+        // Cambiar únicamente el estado de la función.
+        $funcion->update([
+            'estado' => 'activa',
+        ]);
+
+        // Regresar al listado con mensaje de confirmación.
+        return redirect()
+            ->route('admin.funciones.index')
+            ->with(
+                'success',
+                'Función reactivada correctamente.'
+            );
+    }
+
+
     /**
      * VALIDAR DATOS DEL FORMULARIO
      *

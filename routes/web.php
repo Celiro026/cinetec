@@ -148,12 +148,23 @@ Route::prefix('admin')
             PeliculaController::class
         );
 
+        /*
+        * REABRIR UNA FUNCIÓN CANCELADA
+        * Solo disponible para administradores.
+        */
+        Route::patch(
+            'funciones/{funcion}/reactivar',
+            [FuncionController::class, 'reactivar']
+        )->name('funciones.reactivar');
+
+
     /*
          * CRUD 2: FUNCIONES
          *
          * Permite programar películas, salas,
          * fechas, horarios y precios de entradas.
          */
+
         Route::resource('funciones', FuncionController::class)
             ->parameters(['funciones' => 'funcion']);
 
@@ -200,6 +211,7 @@ Route::prefix('admin')
             '/productos-confiteria/{productos_confiteria}/activar',
             [ProductoConfiteriaController::class, 'activar']
         )->name('productos-confiteria.activar');
+
     });
 
 

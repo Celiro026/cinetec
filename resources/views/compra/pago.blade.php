@@ -9,7 +9,8 @@
 <x-layout-cinetec>
 
     {{-- ENCABEZADO --}}
-    <header class="bg-marca px-6 py-6 text-white">
+{{-- Encabezado azul petróleo de CineTec --}}
+    <header class="bg-[#102A36] px-6 py-6 text-white">
 
         <div class="mx-auto max-w-6xl">
 
@@ -28,26 +29,37 @@
     {{-- CONTENIDO PRINCIPAL --}}
     <main class="mx-auto max-w-6xl px-6 py-8">
 
-        {{-- PASOS DEL PROCESO DE COMPRA --}}
+
+        {{-- INDICADOR DE PROGRESO: 5 ETAPAS --}}
         <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
 
+            {{-- Paso 1: Película y función --}}
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 1. Película y función
             </span>
 
+            {{-- Paso 2: Asientos --}}
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
                 2. Asientos
             </span>
 
+            {{-- Paso 3: Confitería --}}
             <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                3. Carrito
+                3. Confitería
             </span>
 
-            <span class="rounded-full bg-marca px-4 py-2 text-white shadow-sm">
-                4. Pago
+            {{-- Paso 4: Carrito --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
+                4. Carrito
+            </span>
+
+            {{-- Paso 5: Pago (ACTIVO) --}}
+            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
+                5. Pago
             </span>
 
         </div>
+
 
         {{-- DATOS DEL COMPRADOR AUTENTICADO --}}
         {{-- Los datos se obtienen de la sesión. --}}

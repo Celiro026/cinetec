@@ -15,6 +15,37 @@
 
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
 
+        {{-- INDICADOR DE PROGRESO: 5 ETAPAS DE COMPRA --}}
+        <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
+
+            {{-- Paso 1: Película y función --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
+                1. Película y función
+            </span>
+
+            {{-- Paso 2: Asientos --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
+                2. Asientos
+            </span>
+
+            {{-- Paso 3: Confitería --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
+                3. Confitería
+            </span>
+
+            {{-- Paso 4: Carrito (ACTIVO) --}}
+            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
+                4. Carrito
+            </span>
+
+            {{-- Paso 5: Pago --}}
+            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
+                5. Pago
+            </span>
+
+        </div>
+
+
         {{-- MENSAJE DE CONFIRMACIÓN --}}
         @if (session('success'))
             <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">

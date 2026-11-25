@@ -512,10 +512,19 @@ class CompraController extends Controller
         $metodo = $registro->metodo_pago;
         $compra = $registro;
 
+
         return view('compra.comprobante', compact(
-            'cliente', 'compra', 'numeroComprobante', 'funcion', 'asientos',
-            'productosConfiteria', 'total', 'metodo'
+            'cliente',
+            'compra',
+            'numeroComprobante',
+            'funcion',
+            'asientos',
+            'productosConfiteria',
+            'total',
+            'metodo',
+            'entradas' // Envía los datos y códigos QR de cada entrada a Blade
         ));
+
     }
 
     private function obtenerProductosCarrito(array $carrito)
@@ -573,7 +582,8 @@ class CompraController extends Controller
 
         $yaOcupados = DB::table('detalle_entradas')
             ->where('funcion_id', $funcion->id)
-            ->whereIn('estado', ['vigente', 'usado'])
+            // Considerar ocupados los asientos de entradas vigentes y utilizadas
+            ->whereIn('estado', ['vigente', 'utilizada'])
             ->whereIn('asiento', $asientos)
             ->pluck('asiento')
             ->toArray();
