@@ -33,7 +33,7 @@
 
     {{-- Mostrar mensajes de confirmación --}}
     @if (session('success'))
-    <div class="bg-green-100 text-green-700 rounded-lg p-4 mb-5">
+    <div class="bg-[#0F9BA8] text-white rounded-lg p-4 mb-5">
         {{ session('success') }}
     </div>
     @endif
@@ -110,13 +110,13 @@
 
                         @if (($sala->estado ?? 'activa') == 'activa')
 
-                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                        <span class="bg-[#0F9BA8] text-white px-3 py-1 rounded-full text-sm">
                             Activa
                         </span>
 
                         @else
 
-                        <span class="bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-sm">
+                        <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">
                             Inactiva
                         </span>
 
@@ -145,13 +145,14 @@
                             @if (($sala->estado ?? 'activa') == 'activa')
 
                             <form action="{{ route('admin.salas.destroy', $sala) }}"
-                                method="POST">
+                                method="POST"
+                                onsubmit="return confirm('¿Desactivar esta sala?')">
 
                                 @csrf
                                 @method('DELETE')
 
                                 <button type="submit"
-                                    class="bg-[#F28C45] hover:bg-[#E67832] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
                                     Desactivar
                                 </button>
 
