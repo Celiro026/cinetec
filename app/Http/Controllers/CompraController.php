@@ -15,7 +15,7 @@ class CompraController extends Controller
 {
     public function inicio(): View
     {
-        $peliculas = Pelicula::activas()->orderBy('id', 'desc')->limit(3)->get();
+        $peliculas = Pelicula::query()->where('estado', 'activa')->orderBy('id', 'desc')->limit(3)->get();
 
         return view('compra.inicio', compact('peliculas'));
     }
@@ -26,12 +26,12 @@ class CompraController extends Controller
         $genero = $request->input('genero');
 
         // Géneros de las películas activas, para llenar el selector
-        $generos = Pelicula::activas()
+        $generos = Pelicula::query()->where('estado', 'activa')
             ->distinct()
             ->orderBy('genero')
             ->pluck('genero');
 
-        $peliculas = Pelicula::activas()
+        $peliculas = Pelicula::query()->where('estado', 'activa')
             ->when($buscar, function ($consulta, $buscar) {
                 $consulta->where('titulo', 'like', '%' . $buscar . '%');
             })
@@ -142,7 +142,7 @@ class CompraController extends Controller
 
     public function funciones(string $pelicula, Request $request): View|RedirectResponse
     {
-        $pelicula = Pelicula::activas()->findOrFail($pelicula);
+        $pelicula = Pelicula::query()->where('estado', 'activa')->findOrFail($pelicula);
         $fechas = $pelicula->funciones()->orderBy('fecha')->pluck('fecha')->unique();
 
         $fechaSeleccionada = $request->input('fecha') ?: $fechas->first();

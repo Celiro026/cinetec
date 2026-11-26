@@ -127,7 +127,7 @@
             {{-- EDITAR SOLO SI ESTÁ ACTIVA Y SIN ENTRADAS --}}
             @if ($funcion->estado === 'activa' && $entradasVendidas === 0)
 
-                <a href="{{ route('admin.funciones.edit', $funcione) }}"
+                <a href="{{ route('admin.funciones.edit', $funcion) }}"
                    class="rounded-lg bg-[#F28C45] px-6 py-3 text-white hover:bg-[#E67832]">
                     Editar
                 </a>
