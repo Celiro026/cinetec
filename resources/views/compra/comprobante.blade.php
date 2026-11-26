@@ -10,16 +10,166 @@
 
 <x-layout-cinetec>
 
+    {{-- ESTILOS EXCLUSIVOS PARA IMPRESIÓN Y PDF --}}
+    <style>
+        @media print {
+
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            /*
+             * Ocultar visualmente todo el sitio,
+             * incluidos el header y el footer.
+             */
+            body * {
+                visibility: hidden !important;
+            }
+
+            /*
+             * Mostrar solamente el comprobante
+             * y todos sus elementos internos.
+             */
+            #comprobante-print,
+            #comprobante-print * {
+                visibility: visible !important;
+            }
+
+            /*
+             * Colocar el comprobante al inicio
+             * de la página de impresión.
+             */
+            #comprobante-print {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                max-width: none !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+
+                background: white !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+
+                color: #102A36 !important;
+
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /*
+             * Ocultar los botones del comprobante.
+             */
+            .no-print {
+                display: none !important;
+            }
+
+            /*
+             * Compactar el contenido para A4.
+             */
+            #comprobante-print {
+                font-size: 11px !important;
+                line-height: 1.35 !important;
+            }
+
+            #comprobante-print h1 {
+                font-size: 20px !important;
+            }
+
+            #comprobante-print h2 {
+                font-size: 14px !important;
+                margin-bottom: 6px !important;
+            }
+
+            #comprobante-print section {
+                margin-top: 10px !important;
+                padding-bottom: 10px !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            #comprobante-print section p {
+                margin-bottom: 4px !important;
+            }
+
+            #comprobante-print .encabezado-comprobante {
+                margin-bottom: 10px !important;
+            }
+
+            #comprobante-print .icono-confirmacion {
+                width: 32px !important;
+                height: 32px !important;
+                margin-bottom: 6px !important;
+                font-size: 20px !important;
+            }
+
+            #comprobante-print .numero-comprobante {
+                margin-top: 10px !important;
+                padding: 12px !important;
+                break-inside: avoid;
+            }
+
+            #comprobante-print .numero-comprobante p {
+                margin-top: 4px !important;
+            }
+
+            #comprobante-print .contenedor-qr {
+                padding: 8px !important;
+                margin-bottom: 0 !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            #comprobante-print .imagen-qr {
+                width: 110px !important;
+                height: 110px !important;
+            }
+
+            #comprobante-print .contenedor-qr p {
+                margin-top: 3px !important;
+                margin-bottom: 0 !important;
+            }
+
+            #comprobante-print .resumen-compra {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            #comprobante-print .fila-total {
+                font-size: 18px !important;
+                padding-top: 8px !important;
+            }
+        }
+    </style>
+
     {{-- CONTENEDOR PRINCIPAL --}}
     <main class="mx-auto max-w-3xl px-6 py-12">
 
         {{-- TARJETA DEL COMPROBANTE --}}
-        <div class="rounded-2xl bg-white p-6 shadow-lg md:p-10">
+        <div
+            id="comprobante-print"
+            class="rounded-2xl bg-white p-6 shadow-lg md:p-10"
+        >
 
             {{-- ENCABEZADO --}}
-            <div class="text-center">
+            <div class="encabezado-comprobante text-center">
 
-                <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">
+                <div
+                    class="icono-confirmacion mx-auto mb-4 flex h-16 w-16
+                           items-center justify-center rounded-full
+                           bg-green-100 text-3xl text-green-700"
+                >
                     ✓
                 </div>
 
@@ -34,7 +184,10 @@
             </div>
 
             {{-- NÚMERO DE COMPROBANTE --}}
-            <div class="mt-8 rounded-xl bg-[#102A36] p-6 text-center text-white">
+            <div
+                class="numero-comprobante mt-8 rounded-xl
+                       bg-[#102A36] p-6 text-center text-white"
+            >
 
                 <p class="text-sm uppercase tracking-widest">
                     Comprobante de demostración
@@ -127,19 +280,20 @@
                 </p>
 
                 @php
-                    // Reunir el comprobante y los asientos en un solo código.
+                    // Reunir el comprobante y los asientos
+                    // en un único código QR.
                     $contenidoQR = 'CineTec | Comprobante: '
                         . $numeroComprobante
                         . ' | Asientos: '
                         . implode(', ', $asientos);
 
-                    // Configurar la imagen del código QR.
+                    // Configurar la imagen QR.
                     $renderer = new \BaconQrCode\Renderer\ImageRenderer(
                         new \BaconQrCode\Renderer\RendererStyle\RendererStyle(180),
                         new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
                     );
 
-                    // Generar un único QR para toda la compra.
+                    // Crear el QR de toda la compra.
                     $writer = new \BaconQrCode\Writer($renderer);
 
                     $imagenQR = $writer->writeString($contenidoQR);
@@ -147,13 +301,16 @@
                     $qrBase64 = base64_encode($imagenQR);
                 @endphp
 
-                <div class="mb-5 rounded-xl border p-5 text-center">
+                <div
+                    class="contenedor-qr mb-5 rounded-xl
+                           border p-5 text-center"
+                >
 
                     {{-- QR ÚNICO --}}
                     <img
                         src="data:image/svg+xml;base64,{{ $qrBase64 }}"
                         alt="Código QR de la compra"
-                        class="mx-auto h-44 w-44"
+                        class="imagen-qr mx-auto h-44 w-44"
                     >
 
                     {{-- NÚMERO DE COMPROBANTE --}}
@@ -175,9 +332,8 @@
 
             </section>
 
-
             {{-- RESUMEN DE COMPRA --}}
-            <section class="mt-6">
+            <section class="resumen-compra mt-6">
 
                 <h2 class="mb-4 text-xl font-bold text-[#102A36]">
                     Resumen de compra
@@ -186,9 +342,7 @@
                 {{-- TOTAL DE ENTRADAS --}}
                 <div class="flex justify-between py-2">
 
-                    <span>
-                        Entradas
-                    </span>
+                    <span>Entradas</span>
 
                     <span>
                         S/ {{ number_format($compra->total_entradas, 2) }}
@@ -199,9 +353,7 @@
                 {{-- TOTAL DE CONFITERÍA --}}
                 <div class="flex justify-between py-2">
 
-                    <span>
-                        Confitería
-                    </span>
+                    <span>Confitería</span>
 
                     <span>
                         S/ {{ number_format($compra->total_confiteria, 2) }}
@@ -210,11 +362,13 @@
                 </div>
 
                 {{-- MONTO TOTAL --}}
-                <div class="mt-3 flex justify-between border-t pt-4 text-2xl font-bold text-[#102A36]">
+                <div
+                    class="fila-total mt-3 flex justify-between
+                           border-t pt-4 text-2xl font-bold
+                           text-[#102A36]"
+                >
 
-                    <span>
-                        Total
-                    </span>
+                    <span>Total</span>
 
                     <span>
                         S/ {{ number_format($total, 2) }}
@@ -225,9 +379,7 @@
                 {{-- MÉTODO DE PAGO --}}
                 <p class="mt-4 text-sm text-gray-600">
 
-                    <strong>
-                        Método de pago:
-                    </strong>
+                    <strong>Método de pago:</strong>
 
                     {{ strtoupper($metodo) }}
 
@@ -235,27 +387,38 @@
 
             </section>
 
-
             {{-- BOTONES DEL COMPROBANTE --}}
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-4 print:hidden">
+            <div
+                class="no-print mt-8 flex flex-wrap
+                       items-center justify-center gap-4"
+            >
 
-                {{-- Regresar a la página principal --}}
-                <a href="{{ route('inicio') }}"
-                class="flex min-h-12 w-64 items-center justify-center rounded-lg bg-[#F28C45] px-5 py-3 text-center font-bold text-white hover:bg-[#E67832]">
+                {{-- REGRESAR AL INICIO --}}
+                <a
+                    href="{{ route('inicio') }}"
+                    class="flex min-h-12 w-64 items-center
+                           justify-center rounded-lg
+                           bg-[#F28C45] px-5 py-3
+                           text-center font-bold text-white
+                           hover:bg-[#E67832]"
+                >
                     Volver al inicio
                 </a>
 
-                {{-- Abrir la opción para guardar como PDF --}}
+                {{-- IMPRIMIR O GUARDAR COMO PDF --}}
                 <button
                     type="button"
                     onclick="window.print()"
-                    class="flex min-h-12 w-64 items-center justify-center rounded-lg bg-[#0F9BA8] px-5 py-3 text-center font-bold text-white hover:bg-[#214653]">
-                    Descargar comprobante PDF
+                    class="flex min-h-12 w-64 items-center
+                           justify-center rounded-lg
+                           bg-[#0F9BA8] px-5 py-3
+                           text-center font-bold text-white
+                           hover:bg-[#214653]"
+                >
+                    Imprimir / Guardar PDF
                 </button>
 
             </div>
-
-
 
         </div>
 
