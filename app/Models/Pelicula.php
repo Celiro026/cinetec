@@ -40,10 +40,12 @@ class Pelicula extends Model
         ];
     }
 
+
     // Permite consultar solamente las películas activas.
     #[Scope]
-    protected function activas(Builder $consulta): void
+    protected function activas(Builder $consulta): Builder
     {
-        $consulta->where('estado', 'activa');
+        return $consulta->where('estado', 'activa');
     }
+
 }
