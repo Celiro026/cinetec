@@ -13,24 +13,24 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Controlador encargado del proceso de compra.
- * Funcionalidades:
- * - Mostrar la página de inicio.
- * - Consultar la cartelera.
- * - Mostrar el catálogo de confitería.
- * - Agregar, actualizar y eliminar productos del carrito.
- * - Seleccionar funciones y asientos.
- * - Validar la disponibilidad de asientos.
- * - Gestionar la confitería durante la compra de entradas.
- * - Calcular los importes y mostrar el resumen.
+- Controlador encargado del proceso de compra.
+- Funcionalidades:
+- - Mostrar la página de inicio.
+- - Consultar la cartelera.
+- - Mostrar el catálogo de confitería.
+- - Agregar, actualizar y eliminar productos del carrito.
+- - Seleccionar funciones y asientos.
+- - Validar la disponibilidad de asientos.
+- - Gestionar la confitería durante la compra de entradas.
+- - Calcular los importes y mostrar el resumen.
  */
 class CompraController extends Controller
 {
     /**
-     * Muestra la página principal de CineTec.
+- Muestra la página principal de CineTec.
      *
-     * Obtiene las tres películas activas más recientes
-     * para presentarlas en la página de inicio.
+- Obtiene las tres películas activas más recientes
+- para presentarlas en la página de inicio.
      */
     public function inicio(): View
     {
@@ -47,9 +47,9 @@ class CompraController extends Controller
     }
 
     /**
-     * Muestra la cartelera de películas disponibles.
+- Muestra la cartelera de películas disponibles.
      *
-     * Permite filtrar las películas por nombre y género.
+- Permite filtrar las películas por nombre y género.
      */
 
     public function cartelera(Request $request): View
@@ -93,10 +93,10 @@ class CompraController extends Controller
     }
 
     /**
-     * Muestra el catálogo público de confitería.
+- Muestra el catálogo público de confitería.
      *
-     * Solo presenta productos activos que tengan stock.
-     * Permite realizar búsquedas y filtrar por categoría.
+- Solo presenta productos activos que tengan stock.
+- Permite realizar búsquedas y filtrar por categoría.
      */
     public function catalogoConfiteria(Request $request): View
     {
@@ -151,10 +151,10 @@ class CompraController extends Controller
     }
 
     /**
-     * Agrega un producto de confitería al carrito.
+- Agrega un producto de confitería al carrito.
      *
-     * Valida el producto, la cantidad solicitada
-     * y la disponibilidad de stock.
+- Valida el producto, la cantidad solicitada
+- y la disponibilidad de stock.
      */
     public function agregarConfiteria(Request $request): RedirectResponse
     {
@@ -202,10 +202,10 @@ class CompraController extends Controller
     }
 
     /**
-     * Actualiza la cantidad de un producto del carrito.
+- Actualiza la cantidad de un producto del carrito.
      *
-     * Verifica que el producto exista, esté activo
-     * y tenga suficiente stock.
+- Verifica que el producto exista, esté activo
+- y tenga suficiente stock.
      */
     public function actualizarCantidadConfiteria(
         Request $request,
@@ -256,10 +256,10 @@ class CompraController extends Controller
     }
 
     /**
-     * Elimina un producto del carrito de confitería.
+- Elimina un producto del carrito de confitería.
      *
-     * La eliminación se realiza en la sesión,
-     * sin borrar el producto de la base de datos.
+- La eliminación se realiza en la sesión,
+- sin borrar el producto de la base de datos.
      */
     public function eliminarConfiteria(
         Request $request,
@@ -288,10 +288,10 @@ class CompraController extends Controller
     }
 
     /**
-     * Muestra las funciones de una película seleccionada.
+- Muestra las funciones de una película seleccionada.
      *
-     * Permite consultar los horarios según la fecha
-     * y continuar hacia la selección de asientos.
+- Permite consultar los horarios según la fecha
+- y continuar hacia la selección de asientos.
      */
     public function funciones(
         string $pelicula,
@@ -349,8 +349,8 @@ class CompraController extends Controller
 
 
     /**
-     * Consulta las butacas vendidas de la función y conserva
-     * los asientos seleccionados al regresar a esta pantalla.
+- Consulta las butacas vendidas de la función y conserva
+- los asientos seleccionados al regresar a esta pantalla.
      */
     public function asientos(string $funcion, Request $request): View
     {
@@ -428,11 +428,11 @@ class CompraController extends Controller
     }
 
     /**
-     * Guarda la selección de productos de confitería
-     * asociada al proceso de compra de entradas.
+- Guarda la selección de productos de confitería
+- asociada al proceso de compra de entradas.
      *
-     * Valida los asientos, productos y cantidades
-     * antes de continuar hacia el resumen.
+- Valida los asientos, productos y cantidades
+- antes de continuar hacia el resumen.
      */
     public function guardarConfiteria(Request $request): RedirectResponse
     {
@@ -514,8 +514,8 @@ class CompraController extends Controller
     }
 
     /**
-     * Permite continuar la compra de entradas
-     * sin agregar productos de confitería.
+- Permite continuar la compra de entradas
+- sin agregar productos de confitería.
      */
     public function omitirConfiteria(Request $request): RedirectResponse
     {
@@ -539,10 +539,10 @@ class CompraController extends Controller
     }
 
     /**
-     * Muestra el contenido actual del carrito.
+- Muestra el contenido actual del carrito.
      *
-     * Calcula por separado los importes de entradas
-     * y productos de confitería.
+- Calcula por separado los importes de entradas
+- y productos de confitería.
      */
     public function carrito(Request $request): View
     {
@@ -608,11 +608,19 @@ class CompraController extends Controller
         ));
     }
 
+    public function cancelarCarrito(Request $request): RedirectResponse
+    {
+        $request->session()->forget(['confiteria', 'compra']);
+
+        return redirect()->route('carrito')
+            ->with('success', 'Tu carrito ha sido vaciado.');
+    }
+
     /**
-     * Muestra el resumen de una compra de entradas.
+- Muestra el resumen de una compra de entradas.
      *
-     * Verifica la función y los asientos,
-     * calcula los importes y presenta el total.
+- Verifica la función y los asientos,
+- calcula los importes y presenta el total.
      */
     public function resumen(Request $request): View|RedirectResponse
     {
@@ -678,12 +686,12 @@ class CompraController extends Controller
     }
 
     /**
-     * MÉTODO PRIVADO: Obtener productos del carrito.
+- MÉTODO PRIVADO: Obtener productos del carrito.
      *
-     * Consulta los productos usando sus identificadores
-     * y calcula el subtotal correspondiente a cada uno.
+- Consulta los productos usando sus identificadores
+- y calcula el subtotal correspondiente a cada uno.
      *
-     * Este método se reutiliza en carrito() y resumen().
+- Este método se reutiliza en carrito() y resumen().
      */
     private function obtenerProductosCarrito(array $carrito)
     {
@@ -719,12 +727,12 @@ class CompraController extends Controller
     }
 
     /**
-     * MÉTODO PRIVADO: Validar selección de entradas.
+- MÉTODO PRIVADO: Validar selección de entradas.
      *
-     * Comprueba que se haya seleccionado una función
-     * válida y al menos un asiento.
+- Comprueba que se haya seleccionado una función
+- válida y al menos un asiento.
      *
-     * También impide recibir asientos repetidos.
+- También impide recibir asientos repetidos.
      */
     private function validarSeleccion(Request $request): array
     {
@@ -753,15 +761,15 @@ class CompraController extends Controller
     }
 
     /**
-     * MÉTODO PRIVADO: Verificar disponibilidad de asientos.
+- MÉTODO PRIVADO: Verificar disponibilidad de asientos.
      *
-     * Realiza dos validaciones principales:
+- Realiza dos validaciones principales:
      *
-     * 1. Verifica que los asientos existan dentro de la sala.
-     * 2. Comprueba que no estén registrados como vendidos.
+- 1. Verifica que los asientos existan dentro de la sala.
+- 2. Comprueba que no estén registrados como vendidos.
      *
-     * Devuelve un mensaje de error si encuentra un problema.
-     * Si todo está correcto, devuelve null.
+- Devuelve un mensaje de error si encuentra un problema.
+- Si todo está correcto, devuelve null.
      */
     private function verificarAsientos(
         Funcion $funcion,

@@ -15,15 +15,15 @@
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
 
         {{-- INDICADOR DE PROGRESO: 5 ETAPAS DE COMPRA --}}
-        
-            {{-- COMPONENTE REUTILIZABLE DE PROGRESO --}}
-            <x-compra.progreso
-                :paso="4"
-                :funcion-id="$funcion->id"
-                :pelicula-id="$funcion->pelicula_id"
-                :asientos="$asientos" />
-        
-                
+
+        {{-- COMPONENTE REUTILIZABLE DE PROGRESO --}}
+        <x-compra.progreso
+            :paso="4"
+            :funcion-id="$funcion->id"
+            :pelicula-id="$funcion->pelicula_id"
+            :asientos="$asientos" />
+
+
         {{-- MENSAJE DE CONFIRMACIÓN --}}
         @if (session('success'))
         <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
@@ -302,7 +302,11 @@
 
                     <button
                         type="submit"
+                        <<<<<<< HEAD
                         class="w-full rounded-xl border border-red-300 px-4 py-3 font-semibold text-red-600 transition duration-300 hover:bg-red-50">
+                        =======
+                        class="w-full cursor-pointer rounded-xl border border-gray-300 bg-[#F6F4EF] px-4 py-3 font-semibold text-gray-600 transition duration-300 hover:border-gray-400 hover:bg-gray-200 hover:text-[#102A36]">
+                        >>>>>>> 7d7417d (Añadir boton en carrito)
                         Eliminar / cancelar compra
                     </button>
 
