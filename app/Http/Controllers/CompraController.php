@@ -20,7 +20,7 @@ class CompraController extends Controller
         return view('compra.inicio', compact('peliculas'));
     }
 
-        public function cartelera(Request $request): View
+    public function cartelera(Request $request): View
     {
         $buscar = $request->input('buscar');
         $genero = $request->input('genero');
@@ -72,7 +72,12 @@ class CompraController extends Controller
         $totalProductos = array_sum($cantidades);
 
         return view('confiteria', compact(
-            'productos', 'categorias', 'buscar', 'categoria', 'cantidades', 'totalProductos'
+            'productos',
+            'categorias',
+            'buscar',
+            'categoria',
+            'cantidades',
+            'totalProductos'
         ));
     }
 
@@ -168,19 +173,42 @@ class CompraController extends Controller
         return view('compra.funciones', compact('pelicula', 'fechas', 'fechaSeleccionada', 'funciones'));
     }
 
-    // Consulta las butacas vendidas de la función; conserva el control de main.
-    public function asientos(string $funcion): View
+
+    /**
+     * Consulta las butacas vendidas de la función y conserva
+     * los asientos seleccionados al regresar a esta pantalla.
+     */
+    public function asientos(string $funcion, Request $request): View
     {
         $funcion = Funcion::with(['pelicula', 'sala'])->findOrFail($funcion);
 
+        // Consultar los asientos que ya están ocupados.
         $ocupados = DB::table('detalle_entradas')
             ->where('funcion_id', $funcion->id)
             ->whereIn('estado', ['vigente', 'usado'])
             ->pluck('asiento')
             ->toArray();
 
-        return view('compra.asientos', compact('funcion', 'ocupados'));
+        // Recuperar los asientos enviados al regresar a esta pantalla.
+        $seleccionados = $request->query('asientos', []);
+
+        // Asegurar que el dato recibido sea un arreglo.
+        if (!is_array($seleccionados)) {
+            $seleccionados = [];
+        }
+
+        // Eliminar valores repetidos y datos que no sean cadenas.
+        $seleccionados = array_values(array_unique(
+            array_filter($seleccionados, 'is_string')
+        ));
+
+        return view('compra.asientos', compact(
+            'funcion',
+            'ocupados',
+            'seleccionados'
+        ));
     }
+
 
     // Paso de confitería dentro del flujo de compra de entradas
     public function confiteria(Request $request): View|RedirectResponse
@@ -296,8 +324,13 @@ class CompraController extends Controller
         $carritoVacio = $productosConfiteria->isEmpty() && empty($asientos);
 
         return view('compra.carrito-vacio', compact(
-            'productosConfiteria', 'totalConfiteria', 'funcion', 'asientos',
-            'totalEntradas', 'total', 'carritoVacio'
+            'productosConfiteria',
+            'totalConfiteria',
+            'funcion',
+            'asientos',
+            'totalEntradas',
+            'total',
+            'carritoVacio'
         ));
     }
 
@@ -326,8 +359,13 @@ class CompraController extends Controller
         $total = round($totalEntradas + $totalConfiteria, 2);
 
         return view('compra.resumen', compact(
-            'funcion', 'asientos', 'cantidad', 'totalEntradas',
-            'productosConfiteria', 'totalConfiteria', 'total'
+            'funcion',
+            'asientos',
+            'cantidad',
+            'totalEntradas',
+            'productosConfiteria',
+            'totalConfiteria',
+            'total'
         ));
     }
 
@@ -357,7 +395,7 @@ class CompraController extends Controller
         ]);
     }
 
-   
+
     private function verificarAsientos(Funcion $funcion, array $asientos): ?string
     {
         $filas = ['A', 'B', 'C', 'D', 'E', 'F'];
