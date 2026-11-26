@@ -1,178 +1,168 @@
-{{--
-    CINETEC - ADMINISTRACIÓN DE SALAS
---}}
-
-{{-- Utilizar el layout administrativo --}}
 @extends('layouts.admin.app')
 
-{{-- Título de la página --}}
 @section('title', 'Administrar salas')
 
-{{-- Inicio del contenido --}}
 @section('content')
 
-<h2 class="text-3xl font-bold text-[#102A36] mb-6">
-    Administración de salas
-</h2>
+{{-- ENCABEZADO --}}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
 
-<div class="bg-white rounded-xl shadow p-6">
+    <h2 class="text-3xl font-bold text-[#102A36]">
+        Administración de salas
+    </h2>
 
-    {{-- Encabezado y botón de registro --}}
-    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+    <a href="{{ route('admin.salas.create') }}"
+        class="rounded-lg bg-[#F28C45] px-5 py-3 font-semibold text-white hover:bg-[#E67832]">
+        + Nueva sala
+    </a>
 
-        <h3 class="text-xl font-semibold text-[#214653]">
-            Salas registradas
-        </h3>
+</div>
 
-        <a href="{{ route('admin.salas.create') }}"
-            class="bg-[#F28C45] text-white px-5 py-2 rounded-lg hover:bg-[#E67832] transition">
-            + Registrar sala
-        </a>
+{{-- MENSAJES --}}
+@if (session('success'))
+<div class="mb-4 rounded-lg bg-[#0F9BA8] p-4 text-white">
+    {{ session('success') }}
+</div>
+@endif
 
-    </div>
+@if (session('error'))
+<div class="mb-4 rounded-lg bg-red-100 p-4 text-red-800">
+    {{ session('error') }}
+</div>
+@endif
 
-    {{-- Mostrar mensajes de confirmación --}}
-    @if (session('success'))
-    <div class="bg-green-100 text-green-700 rounded-lg p-4 mb-5">
-        {{ session('success') }}
-    </div>
-    @endif
+{{-- CONTENEDOR PRINCIPAL --}}
+<div class="rounded-xl bg-white p-6 shadow">
 
-    {{-- Cantidad de salas --}}
-    <p class="text-gray-600 mb-4">
-        {{ $salas->total() }} salas encontradas.
-    </p>
-
-    {{-- Formulario de búsqueda mediante GET --}}
+    {{-- FORMULARIO DE BÚSQUEDA Y FILTROS --}}
     <form action="{{ route('admin.salas.index') }}"
         method="GET"
-        class="flex flex-wrap gap-2 mb-5">
+        class="mb-5 flex flex-wrap gap-3">
 
         <input
-            type="search"
             name="buscar"
-            placeholder="Buscar sala por nombre o tipo..."
             value="{{ request('buscar') }}"
-            class="border border-gray-300 rounded-lg px-4 py-2 flex-1 min-w-48">
+            placeholder="Buscar por nombre o tipo..."
+            class="min-w-48 flex-1 rounded-lg border p-3">
+
+        <select name="estado"
+            onchange="this.form.submit()"
+            class="rounded-lg border p-3">
+
+            <option value="">
+                Todos los estados
+            </option>
+
+            <option value="activa"
+                @selected(request('estado')==='activa' )>
+                Activas
+            </option>
+
+            <option value="inactiva"
+                @selected(request('estado')==='inactiva' )>
+                Inactivas
+            </option>
+
+        </select>
 
         <button type="submit"
-            class="bg-[#214653] text-white px-5 py-2 rounded-lg hover:bg-[#102A36] transition">
+            class="rounded-lg bg-[#214653] px-5 py-3 text-white transition hover:bg-[#102A36]">
             Buscar
         </button>
 
+        <a href="{{ route('admin.salas.index') }}"
+            class="rounded-lg bg-gray-200 px-5 py-3 transition hover:bg-gray-300">
+            Limpiar
+        </a>
+
     </form>
 
-    {{-- Tabla de salas --}}
+    {{-- TOTAL DE SALAS --}}
+    <p class="mb-4 text-sm text-gray-600">
+        {{ $salas->total() }} {{ $salas->total() === 1 ? 'sala encontrada' : 'salas encontradas' }}
+    </p>
+
+    {{-- TABLA DE SALAS --}}
     <div class="overflow-x-auto">
 
-        <table class="w-full text-left">
+        <table class="w-full text-left text-sm">
 
-            <thead>
-                <tr class="bg-[#102A36] text-white">
-                    <th class="p-3">Sala</th>
+            {{-- CABECERA DE LA TABLA --}}
+            <thead class="bg-[#102A36] text-white">
+
+                <tr>
+                    <th class="p-3">Nombre</th>
                     <th class="p-3">Tipo</th>
-                    <th class="p-3">Distribución</th>
                     <th class="p-3">Capacidad</th>
                     <th class="p-3">Estado</th>
-                    <th class="p-3 text-center">Acciones</th>
+                    <th class="p-3">Acciones</th>
                 </tr>
+
             </thead>
 
+            {{-- CUERPO DE LA TABLA --}}
             <tbody>
 
-                {{-- Recorrer las salas del controlador --}}
                 @forelse ($salas as $sala)
 
-                <tr class="border-b hover:bg-gray-50 transition">
+                <tr class="border-b hover:bg-gray-50">
 
-                    {{-- Nombre --}}
-                    <td class="p-3">
+                    {{-- NOMBRE --}}
+                    <td class="p-3 font-semibold">
                         {{ $sala->nombre_sala }}
                     </td>
 
-                    {{-- Tipo --}}
+                    {{-- TIPO --}}
                     <td class="p-3">
                         {{ $sala->tipo_sala }}
                     </td>
 
-                    {{-- Distribución --}}
-                    <td class="p-3">
-                        {{ $sala->filas }} filas × {{ $sala->columnas }} cols
-                    </td>
-
-                    {{-- Capacidad --}}
+                    {{-- CAPACIDAD --}}
                     <td class="p-3">
                         {{ $sala->capacidad }} asientos
                     </td>
 
-                    {{-- Estado --}}
+                    {{-- ESTADO --}}
                     <td class="p-3">
 
-                        @if (($sala->estado ?? 'activa') == 'activa')
-
-                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
-                            Activa
+                        <span class="rounded-full px-3 py-1 {{ $sala->estado === 'activa' ? 'bg-[#0F9BA8] text-white' : 'bg-red-100 text-red-800' }}">
+                            {{ ucfirst($sala->estado) }}
                         </span>
-
-                        @else
-
-                        <span class="bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-sm">
-                            Inactiva
-                        </span>
-
-                        @endif
 
                     </td>
 
-                    {{-- Acciones del CRUD --}}
+                    {{-- ACCIONES --}}
                     <td class="p-3">
 
-                        <div class="flex flex-wrap items-center justify-center gap-3">
+                        <div class="flex flex-wrap gap-2">
 
-                            {{-- Ver sala --}}
+                            {{-- VER DETALLE --}}
                             <a href="{{ route('admin.salas.show', $sala) }}"
-                                class="bg-[#F28C45] hover:bg-[#E67832] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+                                class="rounded bg-[#F28C45] px-3 py-2 text-white transition hover:bg-[#E67832]">
                                 Ver
                             </a>
 
-                            {{-- Editar sala --}}
+                            {{-- EDITAR --}}
                             <a href="{{ route('admin.salas.edit', $sala) }}"
-                                class="bg-[#214653] hover:bg-[#102A36] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+                                class="rounded bg-[#214653] px-3 py-2 text-white transition hover:bg-[#102A36]">
                                 Editar
                             </a>
 
-                            {{-- Activar / Desactivar --}}
-                            @if (($sala->estado ?? 'activa') == 'activa')
-
+                            {{-- DESACTIVAR / ACTIVAR --}}
                             <form action="{{ route('admin.salas.destroy', $sala) }}"
-                                method="POST">
+                                method="POST"
+                                data-confirm="{{ $sala->estado === 'activa' ? '¿Desactivar esta sala?' : '¿Activar esta sala?' }}"
+                                onsubmit="return confirm(this.dataset.confirm)">
 
                                 @csrf
                                 @method('DELETE')
 
                                 <button type="submit"
-                                    class="bg-[#F28C45] hover:bg-[#E67832] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
-                                    Desactivar
+                                    class="rounded px-3 py-2 text-white transition {{ $sala->estado === 'activa' ? 'bg-red-600 hover:bg-red-700' : 'bg-[#0F9BA8] hover:bg-[#0c828d]' }}">
+                                    {{ $sala->estado === 'activa' ? 'Desactivar' : 'Activar' }}
                                 </button>
 
                             </form>
-
-                            @else
-
-                            <form action="{{ route('admin.salas.activar', $sala) }}"
-                                method="POST">
-
-                                @csrf
-                                @method('PATCH')
-
-                                <button type="submit"
-                                    class="bg-[#0F9BA8] hover:bg-[#0c828d] text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
-                                    Activar
-                                </button>
-
-                            </form>
-
-                            @endif
 
                         </div>
 
@@ -182,9 +172,10 @@
 
                 @empty
 
-                {{-- Mensaje cuando no hay salas --}}
+                {{-- CUANDO NO HAY REGISTROS --}}
                 <tr>
-                    <td colspan="6" class="p-5 text-center text-gray-500">
+                    <td colspan="5"
+                        class="p-6 text-center text-gray-500">
                         No hay salas registradas.
                     </td>
                 </tr>
@@ -197,12 +188,11 @@
 
     </div>
 
-    {{-- Enlaces de paginación --}}
+    {{-- PAGINACIÓN --}}
     <div class="mt-6">
         {{ $salas->links() }}
     </div>
 
 </div>
 
-{{-- Fin del contenido --}}
 @endsection

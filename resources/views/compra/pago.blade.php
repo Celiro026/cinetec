@@ -45,10 +45,6 @@
             <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
                 5. Pago
             </span>
-
-            <span class="rounded-full bg-[#102A36] px-4 py-2 font-bold text-white shadow">
-                5. Pago
-            </span>
         </div>
 
 
