@@ -14,13 +14,20 @@ class SalaController extends Controller
     // 1. Listar y buscar salas
     public function index(Request $request): View
     {
-        $buscar = $request->input('buscar', '');
+        $buscar = trim((string) $request->input('buscar', ''));
+        $estado = $request->input('estado', '');
 
         $salas = Sala::withCount('funciones')
-            ->where(function ($query) use ($buscar) {
-                $query->where('nombre_sala', 'like', "%{$buscar}%")
-                    ->orWhere('tipo_sala', 'like', "%{$buscar}%");
+            ->when($buscar !== '', function ($query) use ($buscar) {
+                $query->where(function ($sub) use ($buscar) {
+                    $sub->where('nombre_sala', 'like', "%{$buscar}%")
+                        ->orWhere('tipo_sala', 'like', "%{$buscar}%");
+                });
             })
+            ->when(
+                in_array($estado, ['activa', 'inactiva'], true),
+                fn($query) => $query->where('estado', $estado)
+            )
             ->orderBy('nombre_sala')
             ->paginate(10)
             ->withQueryString();
@@ -85,13 +92,31 @@ class SalaController extends Controller
             ->with('success', 'Sala actualizada correctamente.');
     }
 
-    // 7. Desactivar sala (eliminación lógica)
+    // 7. Activar / Desactivar sala (eliminación lógica)
     public function destroy(Sala $sala): RedirectResponse
     {
-        $sala->update(['estado' => 'inactiva']);
+        if ($sala->estado === 'activa') {
+            $tieneFuncionesActivas = $sala->funciones()
+                ->where('estado', 'activa')
+                ->exists();
+
+            if ($tieneFuncionesActivas) {
+                return back()->with(
+                    'error',
+                    "No se puede desactivar «{$sala->nombre_sala}» porque tiene funciones activas programadas."
+                );
+            }
+
+            $sala->update(['estado' => 'inactiva']);
+
+            return redirect()->route('admin.salas.index')
+                ->with('success', "La sala «{$sala->nombre_sala}» fue desactivada.");
+        }
+
+        $sala->update(['estado' => 'activa']);
 
         return redirect()->route('admin.salas.index')
-            ->with('success', "La sala «{$sala->nombre_sala}» fue desactivada.");
+            ->with('success', "La sala «{$sala->nombre_sala}» fue activada nuevamente.");
     }
 
     // Extra: Reactivar sala

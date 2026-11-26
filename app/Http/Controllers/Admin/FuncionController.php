@@ -140,10 +140,10 @@ class FuncionController extends Controller
             ->where('funcion_id', $funcion->id)
             ->count();
 
-        return view(
-            'admin.funciones.show',
-            compact('funcion', 'entradasVendidas')
-        );
+        return view('admin.funciones.show', [
+            'funcione' => $funcion,
+            'entradasVendidas' => $entradasVendidas,
+        ]);
     }
 
     /**
