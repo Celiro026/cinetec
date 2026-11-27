@@ -8,7 +8,7 @@
 {{-- ENCABEZADO --}}
 <div class="mb-6">
     <h2 class="text-3xl font-bold text-[#102A36]">
-        Administración de confitería
+        Administración de Productos de Confitería
     </h2>
 
     <p class="text-gray-500 mt-2">

@@ -366,24 +366,31 @@
                     </div>
 
 
+
                     {{-- 1. CONTINUAR AL PAGO --}}
                     <form
                         method="GET"
-                        action="{{ route('pago') }}"
+                        action="{{ $funcion && count($asientos) > 0
+                            ? route('pago')
+                            : route('pago.confiteria') }}"
                         class="mt-7">
 
                         @if($funcion && count($asientos) > 0)
+
+                        {{-- ID DE LA FUNCIÓN --}}
                         <input
                             type="hidden"
                             name="funcion_id"
                             value="{{ $funcion->id }}">
 
+                        {{-- ASIENTOS SELECCIONADOS --}}
                         @foreach ($asientos as $asiento)
                         <input
                             type="hidden"
                             name="asientos[]"
                             value="{{ $asiento }}">
                         @endforeach
+
                         @endif
 
                         <button
@@ -393,6 +400,7 @@
                         </button>
 
                     </form>
+
 
                     {{-- 2. SEGUIR VIENDO PELÍCULAS --}}
                     <a

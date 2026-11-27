@@ -1,4 +1,3 @@
-
 {{--
     CINETEC - COMPROBANTE ACADÉMICO
 
@@ -159,8 +158,7 @@
         {{-- TARJETA DEL COMPROBANTE --}}
         <div
             id="comprobante-print"
-            class="rounded-2xl bg-white p-6 shadow-lg md:p-10"
-        >
+            class="rounded-2xl bg-white p-6 shadow-lg md:p-10">
 
             {{-- ENCABEZADO --}}
             <div class="encabezado-comprobante text-center">
@@ -168,8 +166,7 @@
                 <div
                     class="icono-confirmacion mx-auto mb-4 flex h-16 w-16
                            items-center justify-center rounded-full
-                           bg-green-100 text-3xl text-green-700"
-                >
+                           bg-green-100 text-3xl text-green-700">
                     ✓
                 </div>
 
@@ -186,8 +183,7 @@
             {{-- NÚMERO DE COMPROBANTE --}}
             <div
                 class="numero-comprobante mt-8 rounded-xl
-                       bg-[#102A36] p-6 text-center text-white"
-            >
+                       bg-[#102A36] p-6 text-center text-white">
 
                 <p class="text-sm uppercase tracking-widest">
                     Comprobante de demostración
@@ -223,6 +219,8 @@
 
             </section>
 
+
+            @if($entradas->isNotEmpty())
             {{-- DETALLE DE ENTRADAS --}}
             <section class="mt-6 border-b pb-6">
 
@@ -267,70 +265,100 @@
                 </p>
 
             </section>
+            @endif
 
-            {{-- CÓDIGO QR ÚNICO POR COMPRA --}}
+
+            {{-- CÓDIGO QR DE LA COMPRA --}}
             <section class="mt-6 border-b pb-6">
 
                 <h2 class="mb-4 text-xl font-bold text-[#102A36]">
                     Código QR de tu compra
                 </h2>
 
+                @if($entradas->isNotEmpty())
                 <p class="mb-5 text-sm text-gray-600">
                     Este comprobante incluye todas tus entradas.
                 </p>
+                @else
+                <p class="mb-5 text-sm text-gray-600">
+                    Este código identifica tu compra de productos de confitería.
+                </p>
+                @endif
 
                 @php
-                    // Reunir el comprobante y los asientos
-                    // en un único código QR.
-                    $contenidoQR = 'CineTec | Comprobante: '
-                        . $numeroComprobante
-                        . ' | Asientos: '
-                        . implode(', ', $asientos);
+                $contenidoQR = 'CineTec | Comprobante: '
+                . $numeroComprobante;
 
-                    // Configurar la imagen QR.
-                    $renderer = new \BaconQrCode\Renderer\ImageRenderer(
-                        new \BaconQrCode\Renderer\RendererStyle\RendererStyle(180),
-                        new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
-                    );
+                if ($entradas->isNotEmpty()) {
+                $contenidoQR .= ' | Asientos: '
+                . implode(', ', $asientos);
+                } else {
+                $contenidoQR .= ' | Compra exclusiva de confitería';
+                }
 
-                    // Crear el QR de toda la compra.
-                    $writer = new \BaconQrCode\Writer($renderer);
+                $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(180),
+                new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+                );
 
-                    $imagenQR = $writer->writeString($contenidoQR);
+                $writer = new \BaconQrCode\Writer($renderer);
 
-                    $qrBase64 = base64_encode($imagenQR);
+                $imagenQR = $writer->writeString($contenidoQR);
+
+                $qrBase64 = base64_encode($imagenQR);
                 @endphp
 
-                <div
-                    class="contenedor-qr mb-5 rounded-xl
-                           border p-5 text-center"
-                >
+                <div class="contenedor-qr mb-5 rounded-xl border p-5 text-center">
 
-                    {{-- QR ÚNICO --}}
                     <img
                         src="data:image/svg+xml;base64,{{ $qrBase64 }}"
                         alt="Código QR de la compra"
-                        class="imagen-qr mx-auto h-44 w-44"
-                    >
+                        class="imagen-qr mx-auto h-44 w-44">
 
-                    {{-- NÚMERO DE COMPROBANTE --}}
                     <p class="mt-3 text-sm font-semibold">
                         Comprobante: {{ $numeroComprobante }}
                     </p>
 
-                    {{-- ASIENTOS COMPRADOS --}}
+                    @if($entradas->isNotEmpty())
                     <p class="mt-2 text-sm text-gray-600">
                         Asientos: {{ implode(', ', $asientos) }}
                     </p>
 
-                    {{-- CANTIDAD DE ENTRADAS --}}
                     <p class="mt-1 text-sm text-gray-600">
                         Total de entradas: {{ count($asientos) }}
                     </p>
+                    @else
+                    <p class="mt-2 text-sm text-gray-600">
+                        Compra exclusiva de confitería
+                    </p>
+                    @endif
 
                 </div>
+            </section>
+
+            {{-- PRODUCTOS DE CONFITERÍA --}}
+            @if($productosConfiteria->isNotEmpty())
+            <section class="mt-6 border-b pb-6">
+
+                <h2 class="mb-4 text-xl font-bold text-[#102A36]">
+                    Productos de confitería
+                </h2>
+
+                @foreach($productosConfiteria as $producto)
+                <div class="flex justify-between gap-3 py-2 text-sm">
+                    <span>
+                        {{ $producto->nombre }} × {{ $producto->cantidad }}
+                    </span>
+
+                    <span class="font-semibold">
+                        S/ {{ number_format($producto->subtotal, 2) }}
+                    </span>
+                </div>
+                @endforeach
 
             </section>
+            @endif
+
 
             {{-- RESUMEN DE COMPRA --}}
             <section class="resumen-compra mt-6">
@@ -365,8 +393,7 @@
                 <div
                     class="fila-total mt-3 flex justify-between
                            border-t pt-4 text-2xl font-bold
-                           text-[#102A36]"
-                >
+                           text-[#102A36]">
 
                     <span>Total</span>
 
@@ -390,8 +417,7 @@
             {{-- BOTONES DEL COMPROBANTE --}}
             <div
                 class="no-print mt-8 flex flex-wrap
-                       items-center justify-center gap-4"
-            >
+                       items-center justify-center gap-4">
 
                 {{-- REGRESAR AL INICIO --}}
                 <a
@@ -400,8 +426,7 @@
                            justify-center rounded-lg
                            bg-[#F28C45] px-5 py-3
                            text-center font-bold text-white
-                           hover:bg-[#E67832]"
-                >
+                           hover:bg-[#E67832]">
                     Volver al inicio
                 </a>
 
@@ -413,8 +438,7 @@
                            justify-center rounded-lg
                            bg-[#0F9BA8] px-5 py-3
                            text-center font-bold text-white
-                           hover:bg-[#214653]"
-                >
+                           hover:bg-[#214653]">
                     Imprimir / Guardar PDF
                 </button>
 
