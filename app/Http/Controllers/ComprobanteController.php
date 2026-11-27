@@ -22,7 +22,8 @@ class ComprobanteController extends Controller
             ->where('id', $compra)
             ->first();
 
-        abort_unless($registro, 404);
+        // Verificar que la compra exista.
+        abort_unless($registro !== null, 404);
 
         // Verificar que la compra pertenezca al usuario autenticado.
         abort_unless(
