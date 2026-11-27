@@ -4,8 +4,7 @@
     <div class="mx-auto max-w-7xl px-6 py-12 lg:px-8">
 
         <!-- Columnas principales -->
-        <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-
+             <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
             <!-- 1. Información de CineTec -->
             <div>
                 <img
@@ -22,44 +21,34 @@
             </div>
 
             <!-- 2. Enlaces de navegación -->
-            <div>
-                <h3 class="mb-5 text-lg font-bold text-[#F28C45]">
-                    Explora CineTec
-                </h3>
+<div class="md:pl-12 lg:pl-20">
+    <h3 class="mb-5 text-lg font-bold text-[#F28C45]">
+        Explora CineTec
+    </h3>
 
-                <ul class="space-y-3 text-sm text-gray-300">
-
-                    <li>
-                        <a href="{{ url('/') }}"
-                           class="transition hover:text-[#0F9BA8]">
-                            Inicio
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="{{ url('/cartelera') }}"
-                           class="transition hover:text-[#0F9BA8]">
-                            Cartelera
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="{{ url('/confiteria') }}"
-                           class="transition hover:text-[#0F9BA8]">
-                            Confitería
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="{{ url('/nosotros') }}"
-                           class="transition hover:text-[#0F9BA8]">
-                            Nosotros
-                        </a>
-                    </li>
-
-                </ul>
-            </div>
-
+    <ul class="space-y-3 text-sm text-gray-300">
+        <li>
+            <a href="{{ url('/') }}" class="transition hover:text-[#0F9BA8]">
+                Inicio
+            </a>
+        </li>
+        <li>
+            <a href="{{ url('/cartelera') }}" class="transition hover:text-[#0F9BA8]">
+                Cartelera
+            </a>
+        </li>
+        <li>
+            <a href="{{ url('/confiteria') }}" class="transition hover:text-[#0F9BA8]">
+                Confitería
+            </a>
+        </li>
+        <li>
+            <a href="{{ url('/nosotros') }}" class="transition hover:text-[#0F9BA8]">
+                Nosotros
+            </a>
+        </li>
+    </ul>
+</div>
             <!-- 3. Información de contacto -->
             <div>
                 <h3 class="mb-5 text-lg font-bold text-[#F28C45]">
@@ -84,48 +73,6 @@
                     </li>
 
                 </ul>
-            </div>
-
-            <!-- 4. Libro de Reclamaciones -->
-            <div>
-                <h3 class="mb-5 text-lg font-bold text-[#F28C45]">
-                    Libro de Reclamaciones
-                </h3>
-
-                <a href="#"
-                   class="group flex flex-col items-start gap-3"
-                   aria-label="Libro de Reclamaciones">
-
-                    <div class="flex h-16 w-16 items-center justify-center
-                                rounded-xl bg-white text-[#102A36]
-                                shadow-md transition duration-300
-                                group-hover:-translate-y-1
-                                group-hover:bg-[#F6F4EF]">
-
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                             viewBox="0 0 24 24"
-                             class="h-9 w-9"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.7"
-                             stroke-linecap="round"
-                             stroke-linejoin="round">
-
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
-                            <path d="M12 7v10"/>
-                            <path d="M8.5 9.5c1-1 2-1.5 3.5-1.5s2.5.5 3.5 1.5"/>
-
-                        </svg>
-
-                    </div>
-
-                    <span class="text-sm text-gray-300 transition
-                                 group-hover:text-[#0F9BA8]">
-                        Registra tu reclamo aquí
-                    </span>
-
-                </a>
             </div>
 
         </div>
