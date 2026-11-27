@@ -44,7 +44,7 @@
             max-width: 499px;
             padding: 37px 32px;
 
-            background: rgba(255, 255, 255, 0.96);
+            background: #FFFFFF;
             border-radius: 22px;
 
             border-top: 7px solid #F28C45;
