@@ -278,7 +278,7 @@
 
                     <button
                         type="submit"
-                        class="w-full rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#E67832] hover:shadow-md">
+                        class="w-full cursor-pointer rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#E67832] hover:shadow-md">
                         Continuar compra
                     </button>
 
@@ -302,11 +302,7 @@
 
                     <button
                         type="submit"
-                        <<<<<<< HEAD
-                        class="w-full rounded-xl border border-red-300 px-4 py-3 font-semibold text-red-600 transition duration-300 hover:bg-red-50">
-                        =======
                         class="w-full cursor-pointer rounded-xl border border-gray-300 bg-[#F6F4EF] px-4 py-3 font-semibold text-gray-600 transition duration-300 hover:border-gray-400 hover:bg-gray-200 hover:text-[#102A36]">
-                        >>>>>>> 7d7417d (Añadir boton en carrito)
                         Eliminar / cancelar compra
                     </button>
 
