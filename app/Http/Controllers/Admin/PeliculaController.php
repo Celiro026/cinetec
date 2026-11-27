@@ -1,31 +1,27 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use App\Models\Pelicula;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\RedirectResponse;//respuesta de redireccionamiento
+use Illuminate\Http\Request;//datos enviados por el usuario
+use Illuminate\Support\Facades\Storage;//poster
+use Illuminate\Validation\Rule;//reglas de validación
 use Illuminate\View\View;
 
 class PeliculaController extends Controller
 {
-    // Listar y buscar películas            
-       // Listar y buscar películas
-    public function index(Request $request): View
+       // Mostrar y buscar películas
+    public function index(Request $request): View //Recibe los datos de búsqueda y filtros.
     {
         $buscar = $request->input('buscar', '');
         $estado = $request->input('estado');
-
         $peliculas = Pelicula::where('titulo', 'like', "%{$buscar}%")
             ->when($estado, function ($consulta, $estado) {
                 $consulta->where('estado', $estado);
             })
             ->orderBy('titulo')
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString();//Conserva los filtros al cambiar de página.
 
         return view('admin.peliculas.index', compact('peliculas'));
     }
@@ -43,14 +39,14 @@ class PeliculaController extends Controller
     {
         $datos = $this->validar($request);
 
-        if ($request->hasFile('imagen_poster')) {
-            $datos['imagen_poster'] = $request->file('imagen_poster')
-                ->store('posters', 'public');
+        if ($request->hasFile('imagen_poster')) { //comprueba
+            $datos['imagen_poster'] = $request->file('imagen_poster') //obtiene
+                ->store('posters', 'public'); //guarda
         }
 
         Pelicula::create($datos);
 
-        return redirect()->route('admin.peliculas.index')
+        return redirect()->route('admin.peliculas.index') //Redirige al listado de películas.
             ->with('success', 'Película registrada correctamente.');
     }
 
@@ -75,8 +71,8 @@ class PeliculaController extends Controller
             if ($pelicula->imagen_poster) {
                 Storage::disk('public')->delete($pelicula->imagen_poster);
             }
-            $datos['imagen_poster'] = $request->file('imagen_poster')
-                ->store('posters', 'public');
+            $datos['imagen_poster'] = $request->file('imagen_poster')//obtiene
+                ->store('posters', 'public');//guarde
         } else {
             // Sin archivo nuevo: se conserva el póster actual
             unset($datos['imagen_poster']);
@@ -97,7 +93,7 @@ public function destroy(Pelicula $pelicula): RedirectResponse
         ->with('success', "La película «{$pelicula->titulo}» fue desactivada.");
 }
 
-    // Validar los datos del formulario
+    // Validar los datos del formulario store y update
     private function validar(Request $request, ?Pelicula $pelicula = null): array
     {
         return $request->validate([
