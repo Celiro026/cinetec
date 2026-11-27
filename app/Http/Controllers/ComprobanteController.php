@@ -30,17 +30,21 @@ class ComprobanteController extends Controller
             403
         );
 
+
         // Obtener las entradas de la compra.
         $entradas = DB::table('detalle_entradas')
             ->where('compra_id', $registro->id)
             ->orderBy('asiento')
             ->get();
 
-        abort_if($entradas->isEmpty(), 404);
+        // La función solo existe cuando la compra incluye entradas.
+        $funcion = null;
 
-        // Obtener información de la función, película y sala.
-        $funcion = Funcion::with(['pelicula', 'sala'])
-            ->findOrFail($entradas->first()->funcion_id);
+        if ($entradas->isNotEmpty()) {
+            $funcion = Funcion::with(['pelicula', 'sala'])
+                ->findOrFail($entradas->first()->funcion_id);
+        }
+
 
         // Obtener los productos de confitería comprados.
         $productosConfiteria = DB::table('detalle_confiteria')
@@ -89,7 +93,6 @@ class ComprobanteController extends Controller
             'total',
             'metodo'
         ));
-
     }
 
     /**

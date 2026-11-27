@@ -117,6 +117,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/comprobante/{compra}', [ComprobanteController::class, 'comprobante'])
         ->whereNumber('compra')
         ->name('comprobante');
+
+    // Pago exclusivo de productos de confitería.
+    Route::get('/pago-confiteria', [PagoController::class, 'pagoConfiteria'])
+        ->name('pago.confiteria');
+
+    Route::post('/confirmar-confiteria', [PagoController::class, 'confirmarConfiteria'])
+        ->name('confirmar.confiteria');
 });
 
 
@@ -155,7 +162,7 @@ Route::prefix('admin')
         )->name('funciones.reactivar');
 
 
-    /*
+        /*
          * CRUD 2: FUNCIONES
          *
          * Permite programar películas, salas,
@@ -221,7 +228,6 @@ Route::prefix('admin')
             '/salas/{sala}/activar',
             [SalaController::class, 'activar']
         )->name('salas.activar');
-
     });
 
 
@@ -252,9 +258,9 @@ Route::middleware('auth')
             ->route('cartelera');
     })
     ->name('panel');
-    
 
-    // Perfil del cliente: requiere sesión iniciada
+
+// Perfil del cliente: requiere sesión iniciada
 Route::middleware('auth')->group(function () {
 
     Route::get('/perfil', [ClienteController::class, 'perfil'])
@@ -262,7 +268,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/mis-compras', [ClienteController::class, 'compras'])
         ->name('cliente.compras');
-
 });
 
 // Ruta para generar códigos QR

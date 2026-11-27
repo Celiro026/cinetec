@@ -387,6 +387,8 @@ class CompraController extends Controller
 
 
     // Paso de confitería dentro del flujo de compra de entradas
+
+
     public function confiteria(Request $request): View|RedirectResponse
     {
         // Validar los datos de la selección de entradas.
@@ -418,7 +420,6 @@ class CompraController extends Controller
         // Recuperar las cantidades previamente seleccionadas.
         $cantidades = $request->session()->get('confiteria', []);
 
-        // Mostrar la selección de confitería del flujo de entradas.
         return view('compra.confiteria', compact(
             'funcion',
             'asientos',
@@ -427,6 +428,8 @@ class CompraController extends Controller
         ));
     }
 
+
+
     /**
 - Guarda la selección de productos de confitería
 - asociada al proceso de compra de entradas.
@@ -434,6 +437,8 @@ class CompraController extends Controller
 - Valida los asientos, productos y cantidades
 - antes de continuar hacia el resumen.
      */
+
+
     public function guardarConfiteria(Request $request): RedirectResponse
     {
         // Validar la función y los asientos seleccionados.
@@ -456,62 +461,55 @@ class CompraController extends Controller
         }
 
         // Validar las cantidades enviadas desde la vista.
-        // Se permiten cantidades iguales a cero para productos
-        // que el usuario no desea incluir en la compra.
         $seleccion = $request->validate([
             'productos' => ['nullable', 'array'],
             'productos.*' => ['required', 'integer', 'min:0'],
         ]);
 
-        // Preparar un nuevo arreglo para el carrito.
+        // Preparar el carrito.
         $carrito = [];
 
-        // Recorrer cada producto seleccionado.
         foreach (($seleccion['productos'] ?? []) as $productoId => $cantidad) {
             $cantidad = (int) $cantidad;
 
-            // Ignorar los productos cuya cantidad sea cero.
             if ($cantidad <= 0) {
                 continue;
             }
 
-            // Consultar el producto en la base de datos.
             $producto = ProductoConfiteria::find($productoId);
 
-            // Detener el proceso si el producto no está disponible.
             if (!$producto || $producto->estado !== 'activo') {
                 throw ValidationException::withMessages([
                     'productos' => 'Uno de los productos seleccionados ya no está disponible.',
                 ]);
             }
 
-            // Validar que exista suficiente stock.
             if ($cantidad > $producto->stock) {
                 throw ValidationException::withMessages([
                     'productos' => "No hay suficiente stock de {$producto->nombre}.",
                 ]);
             }
 
-            // Guardar el ID del producto y su cantidad.
             $carrito[$producto->id] = $cantidad;
         }
 
-        // Guardar los productos y cantidades en la sesión.
-        // Los precios se consultan posteriormente en la BD.
+        // Guardar los productos en la sesión.
         $request->session()->put('confiteria', $carrito);
 
-        // Guardar los datos de las entradas seleccionadas.
+        // Guardar los datos de las entradas.
         $request->session()->put('compra', [
             'funcion_id' => $datos['funcion_id'],
             'asientos' => $datos['asientos'],
         ]);
 
-        // Continuar hacia el resumen de la compra.
+        // Continuar hacia el resumen.
         return redirect()->route('resumen', [
             'funcion_id' => $datos['funcion_id'],
             'asientos' => $datos['asientos'],
         ]);
     }
+
+
 
     /**
 - Permite continuar la compra de entradas

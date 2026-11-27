@@ -70,6 +70,60 @@ class PagoController extends Controller
         ));
     }
 
+
+    /**
+     * Muestra la pantalla de pago exclusivo de confitería.
+     */
+    public function pagoConfiteria(Request $request): View|RedirectResponse
+    {
+        $this->verificarCuentaActiva($request);
+
+        // Recuperar los productos almacenados en la sesión.
+        $carrito = $request->session()->get('confiteria', []);
+
+        // Obtener los productos y calcular sus subtotales.
+        $productosConfiteria = $this->obtenerProductosCarrito($carrito);
+
+        // Impedir continuar si el carrito está vacío.
+        if ($productosConfiteria->isEmpty()) {
+            return redirect()
+                ->route('carrito')
+                ->with('error', 'No tienes productos de confitería para pagar.');
+        }
+
+        // Comprobar disponibilidad y stock de cada producto.
+        foreach ($productosConfiteria as $producto) {
+            if (
+                $producto->estado !== 'activo' ||
+                $producto->stock < $producto->cantidad_seleccionada
+            ) {
+                return redirect()
+                    ->route('carrito')
+                    ->with('error', "El producto {$producto->nombre} ya no tiene stock suficiente.");
+            }
+        }
+
+        // Calcular el total de la compra.
+        $total = round($productosConfiteria->sum('subtotal'), 2);
+
+        // Obtener los datos del cliente.
+        $cliente = $request->user();
+
+        // Generar referencias únicas para los pagos simulados.
+        $referenciaYape = 'YAPE-' . Str::uuid();
+        $referenciaPlin = 'PLIN-' . Str::uuid();
+
+        // Mostrar la nueva pantalla de pago.
+        return view('compra.pago-confiteria', compact(
+            'productosConfiteria',
+            'total',
+            'cliente',
+            'referenciaYape',
+            'referenciaPlin'
+        ));
+    }
+
+
     /**
      * Registra la compra después de confirmar el pago simulado.
      */
@@ -256,6 +310,150 @@ class PagoController extends Controller
             'compra' => $compraId,
         ]);
     }
+
+
+    /**
+     * Registra una compra exclusiva de productos de confitería.
+     */
+    public function confirmarConfiteria(Request $request): RedirectResponse
+    {
+        $this->verificarCuentaActiva($request);
+
+        // Validar el método de pago y sus datos.
+        $metodoPago = $request->input('metodo_pago');
+
+        $reglasNumeroOperacion = match ($metodoPago) {
+            'yape' => ['required', 'regex:/^\d{8}$/'],
+            'plin' => ['required', 'regex:/^(?:\d{6}|\d{8})$/'],
+            default => ['exclude'],
+        };
+
+        $datos = $request->validate([
+            'metodo_pago' => ['required', 'in:yape,plin,tarjeta'],
+            'numero_operacion' => $reglasNumeroOperacion,
+            'codigo_seguridad' => [
+                'exclude_unless:metodo_pago,yape',
+                'required',
+                'regex:/^\d{3}$/',
+            ],
+        ]);
+
+        // Recuperar los productos del carrito.
+        $carrito = $request->session()->get('confiteria', []);
+
+        if (empty($carrito)) {
+            return redirect()
+                ->route('carrito')
+                ->with('error', 'No tienes productos para registrar la compra.');
+        }
+
+        $cliente = $request->user();
+
+        // Registrar la compra y sus productos en una transacción.
+        $compraId = DB::transaction(function () use ($datos, $cliente, $carrito) {
+
+            $totalConfiteria = 0;
+            $detalles = [];
+
+            $idsProductos = array_keys($carrito);
+            sort($idsProductos);
+
+            foreach ($idsProductos as $productoId) {
+
+                $cantidad = (int) ($carrito[$productoId] ?? 0);
+
+                if ($cantidad <= 0) {
+                    continue;
+                }
+
+                $producto = ProductoConfiteria::whereKey($productoId)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$producto || $producto->estado !== 'activo') {
+                    throw ValidationException::withMessages([
+                        'confiteria' => 'Uno de los productos ya no está disponible.',
+                    ]);
+                }
+
+                if ($producto->stock < $cantidad) {
+                    throw ValidationException::withMessages([
+                        'confiteria' => "Stock insuficiente para {$producto->nombre}.",
+                    ]);
+                }
+
+                $precioUnitario = (float) $producto->precio;
+
+                $subtotal = round($cantidad * $precioUnitario, 2);
+
+                $totalConfiteria += $subtotal;
+
+                $detalles[] = [
+                    'producto' => $producto,
+                    'cantidad' => $cantidad,
+                    'precio_unitario' => $precioUnitario,
+                    'subtotal' => $subtotal,
+                ];
+            }
+
+            if (empty($detalles)) {
+                throw ValidationException::withMessages([
+                    'confiteria' => 'No hay productos válidos para registrar.',
+                ]);
+            }
+
+            $totalConfiteria = round($totalConfiteria, 2);
+            $ahora = now();
+
+            // Registrar la compra sin entradas de cine.
+            $id = DB::table('compras')->insertGetId([
+                'user_id' => $cliente->id,
+                'metodo_pago' => $datos['metodo_pago'],
+                'total_entradas' => 0,
+                'total_confiteria' => $totalConfiteria,
+                'monto_total' => $totalConfiteria,
+                'estado' => 'pagada',
+                'created_at' => $ahora,
+                'updated_at' => $ahora,
+            ]);
+
+            // Registrar los productos y actualizar el stock.
+            foreach ($detalles as $detalle) {
+
+                $producto = $detalle['producto'];
+
+                DB::table('detalle_confiteria')->insert([
+                    'compra_id' => $id,
+                    'producto_id' => $producto->id,
+                    'cantidad' => $detalle['cantidad'],
+                    'precio_unitario' => $detalle['precio_unitario'],
+                    'subtotal' => $detalle['subtotal'],
+                    'created_at' => $ahora,
+                    'updated_at' => $ahora,
+                ]);
+
+                $nuevoStock = $producto->stock - $detalle['cantidad'];
+
+                $producto->stock = $nuevoStock;
+
+                if ($nuevoStock === 0) {
+                    $producto->estado = 'inactivo';
+                }
+
+                $producto->save();
+            }
+
+            return $id;
+        }, 3);
+
+        // Vaciar el carrito después de registrar correctamente la compra.
+        $request->session()->forget(['confiteria', 'compra']);
+
+        return redirect()->route('comprobante', [
+            'compra' => $compraId,
+        ]);
+    }
+
 
     /**
      * Obtiene los productos seleccionados en la confitería.
