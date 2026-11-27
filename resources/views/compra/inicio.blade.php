@@ -4,9 +4,15 @@
     {{-- 1. SECCIÓN PRINCIPAL: PREVENTA + CARRUSEL     --}}
     {{-- ============================================ --}}
 
-    <section class="bg-petroleo px-6 py-10 text-white"
-         style="background-image: linear-gradient(rgba(16, 42, 54, 0.88), rgba(16, 42, 54, 0.88)), url('{{ asset('img/fondo.png') }}');
-                background-size: auto, 420px;">
+
+    <section
+        class="bg-petroleo px-6 py-10 text-white"
+        style="background-image: linear-gradient(
+                    rgba(16, 42, 54, 0.88),
+                    rgba(16, 42, 54, 0.88)
+            ), url('/img/fondo.png');
+            background-size: auto, 420px;">
+
 
         {{-- Contenedor principal: texto a la izquierda, carrusel a la derecha --}}
         <div class="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
