@@ -39,8 +39,9 @@ class Pelicula extends Model
 
     // Permite consultar reutilizables
     #[Scope]
-    protected function activas(Builder $consulta): void
+    protected function activas(Builder $consulta): Builder
     {
-        $consulta->where('estado', 'activa');  //filtra
+        return $consulta->where('estado', 'activa');//filtra
     }
+
 }

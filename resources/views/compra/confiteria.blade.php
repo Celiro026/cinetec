@@ -1,12 +1,10 @@
-
 <x-layout-cinetec>
 
     {{-- CONTENEDOR PRINCIPAL --}}
     <div
         id="confiteriaApp"
         data-total-entradas="{{ count($asientos) * (float) $funcion->precio_entrada }}"
-        class="min-h-screen bg-[#F6F4EF]"
-    >
+        class="min-h-screen bg-[#F6F4EF]">
 
         {{-- 1. ENCABEZADO --}}
         <section class="bg-[#102A36] px-5 py-8 text-white">
@@ -31,29 +29,12 @@
         {{-- 2. INDICADOR DE PROGRESO --}}
         <div class="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
 
-            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold sm:gap-3 sm:text-sm">
-
-                <span class="rounded-full bg-white px-4 py-2 text-[#214653] shadow-sm">
-                    1. Película y función
-                </span>
-
-                <span class="rounded-full bg-white px-4 py-2 text-[#214653] shadow-sm">
-                    2. Asientos
-                </span>
-
-                <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
-                    3. Confitería
-                </span>
-
-                <span class="rounded-full bg-white px-4 py-2 text-[#214653] shadow-sm">
-                    4. Carrito
-                </span>
-
-                <span class="rounded-full bg-white px-4 py-2 text-[#214653] shadow-sm">
-                    5. Pago
-                </span>
-
-            </div>
+            {{-- COMPONENTE REUTILIZABLE DE PROGRESO --}}
+            <x-compra.progreso
+                :paso="3"
+                :funcion-id="$funcion->id"
+                :pelicula-id="$funcion->pelicula_id"
+                :asientos="$asientos" />
 
         </div>
 
@@ -63,25 +44,25 @@
 
             {{-- MENSAJES DE VALIDACIÓN --}}
             @if ($errors->any())
-                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
 
-                    <p class="mb-2 font-bold">
-                        No se pudo procesar tu selección:
-                    </p>
+                <p class="mb-2 font-bold">
+                    No se pudo procesar tu selección:
+                </p>
 
-                    <ul class="list-inside list-disc">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <ul class="list-inside list-disc">
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
 
-                </div>
+            </div>
             @endif
 
             @if (session('error'))
-                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                    {{ session('error') }}
-                </div>
+            <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {{ session('error') }}
+            </div>
             @endif
 
 
@@ -108,186 +89,177 @@
                     <form
                         id="formConfiteria"
                         method="POST"
-                        action="{{ route('compra.confiteria.guardar') }}"
-                    >
+                        action="{{ route('compra.confiteria.guardar') }}">
 
                         @csrf
 
                         <input
                             type="hidden"
                             name="funcion_id"
-                            value="{{ $funcion->id }}"
-                        >
+                            value="{{ $funcion->id }}">
 
                         {{-- ASIENTOS SELECCIONADOS --}}
                         @foreach ($asientos as $asiento)
 
-                            <input
-                                type="hidden"
-                                name="asientos[]"
-                                value="{{ $asiento }}"
-                            >
+                        <input
+                            type="hidden"
+                            name="asientos[]"
+                            value="{{ $asiento }}">
 
                         @endforeach
 
 
                         @if ($productos->isNotEmpty())
 
-                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-                                @foreach ($productos as $producto)
+                            @foreach ($productos as $producto)
 
-                                    @php
-                                        $cantidadInicial = (int) (
-                                            old('productos.' . $producto->id)
-                                            ?? ($cantidades[$producto->id] ?? 0)
-                                        );
+                            @php
+                            $cantidadInicial = (int) (
+                            old('productos.' . $producto->id)
+                            ?? ($cantidades[$producto->id] ?? 0)
+                            );
 
-                                        $cantidadInicial = min(
-                                            max(0, $cantidadInicial),
-                                            (int) $producto->stock
-                                        );
-                                    @endphp
+                            $cantidadInicial = min(
+                            max(0, $cantidadInicial),
+                            (int) $producto->stock
+                            );
+                            @endphp
 
-                                    <article
-                                        class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-                                        data-producto
-                                        data-precio="{{ $producto->precio }}"
-                                        data-nombre="{{ $producto->nombre }}"
-                                    >
+                            <article
+                                class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                                data-producto
+                                data-precio="{{ $producto->precio }}"
+                                data-nombre="{{ $producto->nombre }}">
 
-                                        {{-- IMAGEN --}}
-                                        <div class="flex h-48 items-center justify-center bg-white p-4">
+                                {{-- IMAGEN --}}
+                                <div class="flex h-48 items-center justify-center bg-white p-4">
 
-                                            @if ($producto->imagen)
+                                    @if ($producto->imagen)
 
-                                                <img
-                                                    src="{{ asset($producto->imagen) }}"
-                                                    alt="{{ $producto->nombre }}"
-                                                    class="h-full w-full object-contain"
-                                                    loading="lazy"
-                                                >
+                                    <img
+                                        src="{{ asset($producto->imagen) }}"
+                                        alt="{{ $producto->nombre }}"
+                                        class="h-full w-full object-contain"
+                                        loading="lazy">
 
-                                            @else
+                                    @else
 
-                                                <span class="text-6xl">
-                                                    🍿
-                                                </span>
+                                    <span class="text-6xl">
+                                        🍿
+                                    </span>
 
-                                            @endif
+                                    @endif
 
-                                        </div>
+                                </div>
 
 
-                                        {{-- INFORMACIÓN DEL PRODUCTO --}}
-                                        <div class="p-5">
+                                {{-- INFORMACIÓN DEL PRODUCTO --}}
+                                <div class="p-5">
 
-                                            <span class="text-xs font-semibold text-[#214653]">
-                                                {{ $producto->categoria }}
+                                    <span class="text-xs font-semibold text-[#214653]">
+                                        {{ $producto->categoria }}
+                                    </span>
+
+                                    <h3 class="mt-2 text-lg font-bold text-[#102A36]">
+                                        {{ $producto->nombre }}
+                                    </h3>
+
+                                    <p class="mt-2 text-xl font-extrabold text-[#F28C45]">
+                                        S/ {{ number_format((float) $producto->precio, 2) }}
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-gray-500">
+                                        {{ $producto->stock }} unidades disponibles
+                                    </p>
+
+
+                                    {{-- SELECTOR DE CANTIDAD --}}
+                                    <div class="mt-5 border-b border-gray-200 pb-4">
+
+                                        <div class="flex items-center justify-between gap-2">
+
+                                            <span class="text-sm font-semibold text-[#214653]">
+                                                Cantidad
                                             </span>
 
-                                            <h3 class="mt-2 text-lg font-bold text-[#102A36]">
-                                                {{ $producto->nombre }}
-                                            </h3>
+                                            <div class="flex items-center gap-3">
 
-                                            <p class="mt-2 text-xl font-extrabold text-[#F28C45]">
-                                                S/ {{ number_format((float) $producto->precio, 2) }}
-                                            </p>
+                                                <button
+                                                    type="button"
+                                                    data-restar
+                                                    class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 font-bold text-[#214653] transition hover:bg-gray-100"
+                                                    aria-label="Disminuir cantidad">
+                                                    −
+                                                </button>
 
-                                            <p class="mt-1 text-xs text-gray-500">
-                                                {{ $producto->stock }} unidades disponibles
-                                            </p>
+                                                <input
+                                                    type="number"
+                                                    name="productos[{{ $producto->id }}]"
+                                                    value="{{ $cantidadInicial }}"
+                                                    min="0"
+                                                    max="{{ $producto->stock }}"
+                                                    data-cantidad
+                                                    class="w-10 border-0 bg-transparent p-0 text-center font-bold text-[#102A36] focus:ring-0">
 
-
-                                            {{-- SELECTOR DE CANTIDAD --}}
-                                            <div class="mt-5 border-b border-gray-200 pb-4">
-
-                                                <div class="flex items-center justify-between gap-2">
-
-                                                    <span class="text-sm font-semibold text-[#214653]">
-                                                        Cantidad
-                                                    </span>
-
-                                                    <div class="flex items-center gap-3">
-
-                                                        <button
-                                                            type="button"
-                                                            data-restar
-                                                            class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 font-bold text-[#214653] transition hover:bg-gray-100"
-                                                            aria-label="Disminuir cantidad"
-                                                        >
-                                                            −
-                                                        </button>
-
-                                                        <input
-                                                            type="number"
-                                                            name="productos[{{ $producto->id }}]"
-                                                            value="{{ $cantidadInicial }}"
-                                                            min="0"
-                                                            max="{{ $producto->stock }}"
-                                                            data-cantidad
-                                                            class="w-10 border-0 bg-transparent p-0 text-center font-bold text-[#102A36] focus:ring-0"
-                                                        >
-
-                                                        <button
-                                                            type="button"
-                                                            data-sumar
-                                                            class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F28C45] font-bold text-[#102A36] transition hover:bg-[#E67832]"
-                                                            aria-label="Aumentar cantidad"
-                                                        >
-                                                            +
-                                                        </button>
-
-                                                    </div>
-
-                                                </div>
-
-                                            </div>
-
-
-                                            {{-- SUBTOTAL DEL PRODUCTO --}}
-                                            <div class="flex items-center justify-between pt-4">
-
-                                                <span class="text-sm text-gray-600">
-                                                    Subtotal
-                                                </span>
-
-                                                <span
-                                                    data-subtotal
-                                                    class="font-bold text-[#102A36]"
-                                                >
-                                                    S/ {{ number_format((float) $producto->precio * $cantidadInicial, 2) }}
-                                                </span>
+                                                <button
+                                                    type="button"
+                                                    data-sumar
+                                                    class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F28C45] font-bold text-[#102A36] transition hover:bg-[#E67832]"
+                                                    aria-label="Aumentar cantidad">
+                                                    +
+                                                </button>
 
                                             </div>
 
                                         </div>
 
-                                    </article>
+                                    </div>
 
-                                @endforeach
 
-                            </div>
+                                    {{-- SUBTOTAL DEL PRODUCTO --}}
+                                    <div class="flex items-center justify-between pt-4">
+
+                                        <span class="text-sm text-gray-600">
+                                            Subtotal
+                                        </span>
+
+                                        <span
+                                            data-subtotal
+                                            class="font-bold text-[#102A36]">
+                                            S/ {{ number_format((float) $producto->precio * $cantidadInicial, 2) }}
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            @endforeach
+
+                        </div>
 
                         @else
 
-                            {{-- SIN PRODUCTOS DISPONIBLES --}}
-                            <div class="rounded-2xl bg-white p-10 text-center shadow-sm">
+                        {{-- SIN PRODUCTOS DISPONIBLES --}}
+                        <div class="rounded-2xl bg-white p-10 text-center shadow-sm">
 
-                                <div class="mb-3 text-5xl">
-                                    🍿
-                                </div>
-
-                                <h3 class="text-xl font-bold text-[#102A36]">
-                                    No hay productos disponibles
-                                </h3>
-
-                                <p class="mt-2 text-sm text-gray-500">
-                                    Por el momento no tenemos productos de confitería disponibles.
-                                    Puedes continuar solamente con tus entradas.
-                                </p>
-
+                            <div class="mb-3 text-5xl">
+                                🍿
                             </div>
+
+                            <h3 class="text-xl font-bold text-[#102A36]">
+                                No hay productos disponibles
+                            </h3>
+
+                            <p class="mt-2 text-sm text-gray-500">
+                                Por el momento no tenemos productos de confitería disponibles.
+                                Puedes continuar solamente con tus entradas.
+                            </p>
+
+                        </div>
 
                         @endif
 
@@ -385,9 +357,9 @@
 
                                 @foreach ($asientos as $asiento)
 
-                                    <span class="rounded-md bg-[#102A36]/10 px-3 py-1 text-xs font-bold text-[#102A36]">
-                                        {{ $asiento }}
-                                    </span>
+                                <span class="rounded-md bg-[#102A36]/10 px-3 py-1 text-xs font-bold text-[#102A36]">
+                                    {{ $asiento }}
+                                </span>
 
                                 @endforeach
 
@@ -423,8 +395,7 @@
                                 {{-- AQUÍ SE MOSTRARÁ CADA PRODUCTO --}}
                                 <div
                                     id="productosSeleccionados"
-                                    class="space-y-3"
-                                >
+                                    class="space-y-3">
 
                                     <p class="text-xs text-gray-400">
                                         No has agregado productos.
@@ -444,8 +415,7 @@
 
                                 <span
                                     id="totalGeneral"
-                                    class="text-xl font-extrabold text-[#102A36]"
-                                >
+                                    class="text-xl font-extrabold text-[#102A36]">
                                     S/ {{ number_format(count($asientos) * (float) $funcion->precio_entrada, 2) }}
                                 </span>
 
@@ -458,8 +428,7 @@
                         <button
                             type="submit"
                             form="formConfiteria"
-                            class="w-full rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition hover:bg-[#E67832]"
-                        >
+                            class="w-full rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition hover:bg-[#E67832]">
                             Continuar al carrito →
                         </button>
 
@@ -467,31 +436,27 @@
                         {{-- OMITIR CONFITERÍA --}}
                         <form
                             method="POST"
-                            action="{{ route('compra.confiteria.omitir') }}"
-                        >
+                            action="{{ route('compra.confiteria.omitir') }}">
 
                             @csrf
 
                             <input
                                 type="hidden"
                                 name="funcion_id"
-                                value="{{ $funcion->id }}"
-                            >
+                                value="{{ $funcion->id }}">
 
                             @foreach ($asientos as $asiento)
 
-                                <input
-                                    type="hidden"
-                                    name="asientos[]"
-                                    value="{{ $asiento }}"
-                                >
+                            <input
+                                type="hidden"
+                                name="asientos[]"
+                                value="{{ $asiento }}">
 
                             @endforeach
 
                             <button
                                 type="submit"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-[#214653] transition hover:bg-gray-50"
-                            >
+                                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-[#214653] transition hover:bg-gray-50">
                                 Omitir confitería
                             </button>
 

@@ -141,7 +141,7 @@ class FuncionController extends Controller
             ->count();
 
         return view('admin.funciones.show', [
-            'funcione' => $funcion,
+            'funcion' => $funcion,
             'entradasVendidas' => $entradasVendidas,
         ]);
     }

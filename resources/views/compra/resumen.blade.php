@@ -1,4 +1,3 @@
-
 <x-layout-cinetec>
 
     {{-- ENCABEZADO DEL CARRITO --}}
@@ -16,41 +15,20 @@
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
 
         {{-- INDICADOR DE PROGRESO: 5 ETAPAS DE COMPRA --}}
-        <div class="mb-6 flex flex-wrap gap-3 text-sm font-semibold">
-
-            {{-- Paso 1: Película y función --}}
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                1. Película y función
-            </span>
-
-            {{-- Paso 2: Asientos --}}
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                2. Asientos
-            </span>
-
-            {{-- Paso 3: Confitería --}}
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                3. Confitería
-            </span>
-
-            {{-- Paso 4: Carrito (ACTIVO) --}}
-            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
-                4. Carrito
-            </span>
-
-            {{-- Paso 5: Pago --}}
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                5. Pago
-            </span>
-
-        </div>
-
-
+        
+            {{-- COMPONENTE REUTILIZABLE DE PROGRESO --}}
+            <x-compra.progreso
+                :paso="4"
+                :funcion-id="$funcion->id"
+                :pelicula-id="$funcion->pelicula_id"
+                :asientos="$asientos" />
+        
+                
         {{-- MENSAJE DE CONFIRMACIÓN --}}
         @if (session('success'))
-            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
-                {{ session('success') }}
-            </div>
+        <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+            {{ session('success') }}
+        </div>
         @endif
 
         <div class="grid items-start gap-6 lg:grid-cols-3">
@@ -142,82 +120,81 @@
 
                     @forelse ($productosConfiteria as $producto)
 
-                        <div class="flex flex-col gap-4 border-b border-gray-100 py-4 last:border-b-0 sm:flex-row sm:items-center">
+                    <div class="flex flex-col gap-4 border-b border-gray-100 py-4 last:border-b-0 sm:flex-row sm:items-center">
 
-                            {{-- IMAGEN DEL PRODUCTO --}}
-                            <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F6F4EF] p-2">
+                        {{-- IMAGEN DEL PRODUCTO --}}
+                        <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F6F4EF] p-2">
 
-                                @if ($producto->imagen)
+                            @if ($producto->imagen)
 
-                                    <img
-                                        src="{{ asset($producto->imagen) }}"
-                                        alt="{{ $producto->nombre }}"
-                                        class="h-full w-full object-contain"
-                                    >
+                            <img
+                                src="{{ asset($producto->imagen) }}"
+                                alt="{{ $producto->nombre }}"
+                                class="h-full w-full object-contain">
 
-                                @else
+                            @else
 
-                                    <span class="text-3xl">🍿</span>
+                            <span class="text-3xl">🍿</span>
 
-                                @endif
-
-                            </div>
-
-                            {{-- INFORMACIÓN DEL PRODUCTO --}}
-                            <div class="flex-1">
-
-                                <h3 class="font-bold text-[#102A36]">
-                                    {{ $producto->nombre }}
-                                </h3>
-
-                                <p class="mt-1 text-sm text-gray-500">
-                                    {{ $producto->categoria }}
-                                </p>
-
-                                <p class="mt-1 text-sm text-gray-600">
-                                    Cantidad:
-                                    {{ $producto->cantidad_seleccionada }}
-                                </p>
-
-                                <p class="text-sm text-gray-500">
-                                    Precio unitario:
-                                    S/ {{ number_format((float) $producto->precio, 2) }}
-                                </p>
-
-                            </div>
-
-                            {{-- SUBTOTAL DEL PRODUCTO --}}
-                            <div class="sm:text-right">
-
-                                <p class="text-xs text-gray-500">
-                                    Subtotal
-                                </p>
-
-                                <p class="text-lg font-bold text-[#102A36]">
-                                    S/ {{ number_format($producto->subtotal, 2) }}
-                                </p>
-
-                            </div>
+                            @endif
 
                         </div>
 
-                    @empty
+                        {{-- INFORMACIÓN DEL PRODUCTO --}}
+                        <div class="flex-1">
 
-                        <div class="rounded-xl bg-[#F6F4EF] px-5 py-8 text-center">
-
-                            <div class="mb-3 text-4xl">
-                                🍿
-                            </div>
-
-                            <h3 class="font-semibold text-[#102A36]">
-                                No agregaste productos de confitería
+                            <h3 class="font-bold text-[#102A36]">
+                                {{ $producto->nombre }}
                             </h3>
 
-                            <p class="mt-2 text-sm text-gray-500">
-                                Puedes continuar solamente con tus entradas.
+                            <p class="mt-1 text-sm text-gray-500">
+                                {{ $producto->categoria }}
+                            </p>
+
+                            <p class="mt-1 text-sm text-gray-600">
+                                Cantidad:
+                                {{ $producto->cantidad_seleccionada }}
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                Precio unitario:
+                                S/ {{ number_format((float) $producto->precio, 2) }}
                             </p>
 
                         </div>
+
+                        {{-- SUBTOTAL DEL PRODUCTO --}}
+                        <div class="sm:text-right">
+
+                            <p class="text-xs text-gray-500">
+                                Subtotal
+                            </p>
+
+                            <p class="text-lg font-bold text-[#102A36]">
+                                S/ {{ number_format($producto->subtotal, 2) }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    @empty
+
+                    <div class="rounded-xl bg-[#F6F4EF] px-5 py-8 text-center">
+
+                        <div class="mb-3 text-4xl">
+                            🍿
+                        </div>
+
+                        <h3 class="font-semibold text-[#102A36]">
+                            No agregaste productos de confitería
+                        </h3>
+
+                        <p class="mt-2 text-sm text-gray-500">
+                            Puedes continuar solamente con tus entradas.
+                        </p>
+
+                    </div>
 
                     @endforelse
 
@@ -283,29 +260,25 @@
                 <form
                     method="GET"
                     action="{{ route('pago') }}"
-                    class="mt-7"
-                >
+                    class="mt-7">
 
                     <input
                         type="hidden"
                         name="funcion_id"
-                        value="{{ $funcion->id }}"
-                    >
+                        value="{{ $funcion->id }}">
 
                     @foreach ($asientos as $asiento)
 
-                        <input
-                            type="hidden"
-                            name="asientos[]"
-                            value="{{ $asiento }}"
-                        >
+                    <input
+                        type="hidden"
+                        name="asientos[]"
+                        value="{{ $asiento }}">
 
                     @endforeach
 
                     <button
                         type="submit"
-                        class="w-full rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#E67832] hover:shadow-md"
-                    >
+                        class="w-full rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#E67832] hover:shadow-md">
                         Continuar compra
                     </button>
 
@@ -314,8 +287,7 @@
                 {{-- SEGUIR VIENDO PELÍCULAS --}}
                 <a
                     href="{{ route('cartelera') }}"
-                    class="mt-3 block w-full rounded-xl border-2 border-[#102A36] px-4 py-3 text-center font-bold text-[#102A36] transition duration-300 hover:bg-[#102A36] hover:text-white"
-                >
+                    class="mt-3 block w-full rounded-xl border-2 border-[#102A36] px-4 py-3 text-center font-bold text-[#102A36] transition duration-300 hover:bg-[#102A36] hover:text-white">
                     Seguir viendo películas
                 </a>
 
@@ -324,15 +296,13 @@
                     method="POST"
                     action="{{ route('carrito.cancelar') }}"
                     class="mt-3"
-                    onsubmit="return confirm('¿Estás seguro de que deseas cancelar y vaciar tu compra?');"
-                >
+                    onsubmit="return confirm('¿Estás seguro de que deseas cancelar y vaciar tu compra?');">
 
                     @csrf
 
                     <button
                         type="submit"
-                        class="w-full rounded-xl border border-red-300 px-4 py-3 font-semibold text-red-600 transition duration-300 hover:bg-red-50"
-                    >
+                        class="w-full rounded-xl border border-red-300 px-4 py-3 font-semibold text-red-600 transition duration-300 hover:bg-red-50">
                         Eliminar / cancelar compra
                     </button>
 

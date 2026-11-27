@@ -1,10 +1,9 @@
-
 {{-- CINETEC: Paso 2 - Selección de asientos --}}
 
 <x-layout-cinetec>
 
     {{-- 1. ENCABEZADO --}}
-   {{-- Encabezado azul petróleo de CineTec --}}
+    {{-- Encabezado azul petróleo de CineTec --}}
     <header class="bg-[#102A36] px-6 py-6 text-white">
         <div class="mx-auto max-w-6xl">
             <h1 class="text-3xl font-bold">
@@ -21,47 +20,26 @@
     <main class="mx-auto max-w-6xl px-6 py-8">
 
         {{-- 3. INDICADOR DE PROGRESO --}}
-        <div class="mb-8 flex flex-wrap items-center gap-3 text-sm font-semibold">
-
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                1. Película y función
-            </span>
-
-            {{-- PASO 2: Selección de asientos (ACTIVO) --}}
-            <span class="rounded-full bg-[#102A36] px-4 py-2 text-white shadow-sm">
-                2. Asientos
-            </span>
-
-
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                3. Confitería
-            </span>
-
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                4. Carrito
-            </span>
-
-            <span class="rounded-full bg-white px-4 py-2 text-gray-500 shadow-sm">
-                5. Pago
-            </span>
-
-        </div>
+        <x-compra.progreso
+            :paso="2"
+            :funcion-id="$funcion->id"
+            :pelicula-id="$funcion->pelicula_id" />
 
         {{-- 4. MENSAJES --}}
         @if (session('error'))
-            <div class="mb-5 rounded-lg border border-red-200 bg-red-100 p-4 text-red-700">
-                {{ session('error') }}
-            </div>
+        <div class="mb-5 rounded-lg border border-red-200 bg-red-100 p-4 text-red-700">
+            {{ session('error') }}
+        </div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-5 rounded-lg border border-red-200 bg-red-100 p-4 text-red-700">
-                <ul class="list-disc pl-5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+        <div class="mb-5 rounded-lg border border-red-200 bg-red-100 p-4 text-red-700">
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
         @endif
 
         {{-- 5. DISTRIBUCIÓN --}}
@@ -86,70 +64,69 @@
                     <input
                         type="hidden"
                         name="funcion_id"
-                        value="{{ $funcion->id }}"
-                    >
+                        value="{{ $funcion->id }}">
 
                     {{-- 8. FILAS Y COLUMNAS --}}
                     <div class="space-y-3">
 
                         @foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $indice => $fila)
 
-                            @if ($indice < $funcion->sala->filas)
+                        @if ($indice < $funcion->sala->filas)
 
-                                <div class="flex items-center justify-center gap-2">
+                            <div class="flex items-center justify-center gap-2">
 
-                                    {{-- Letra de fila --}}
-                                    <span class="w-6 text-center text-sm font-bold text-[#102A36]">
-                                        {{ $fila }}
+                                {{-- Letra de fila --}}
+                                <span class="w-6 text-center text-sm font-bold text-[#102A36]">
+                                    {{ $fila }}
+                                </span>
+
+                                {{-- Columnas --}}
+                                @foreach ([1, 2, 3, 4, 5, 6, 7, 8] as $columna)
+
+                                @if ($columna <= $funcion->sala->columnas)
+
+                                    @php
+                                    $asiento = $fila . $columna;
+                                    @endphp
+
+                                    {{-- ASIENTO OCUPADO --}}
+                                    @if (in_array($asiento, $ocupados))
+
+                                    <span
+                                        class="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-lg bg-gray-400 text-xs font-semibold text-white"
+                                        title="Asiento no disponible">
+                                        {{ $columna }}
                                     </span>
 
-                                    {{-- Columnas --}}
-                                    @foreach ([1, 2, 3, 4, 5, 6, 7, 8] as $columna)
+                                    {{-- ASIENTO DISPONIBLE --}}
+                                    @else
 
-                                        @if ($columna <= $funcion->sala->columnas)
+                                    <label class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#0F9BA8] bg-blue-50 text-xs font-semibold text-[#102A36] transition hover:bg-blue-100">
 
-                                            @php
-                                                $asiento = $fila . $columna;
-                                            @endphp
+                                        <input
+                                            type="checkbox"
+                                            name="asientos[]"
+                                            value="{{ $asiento }}"
+                                            class="sr-only peer"
+                                            @checked(in_array($asiento, $seleccionados ?? [], true))>
 
-                                            {{-- ASIENTO OCUPADO --}}
-                                            @if (in_array($asiento, $ocupados))
+                                        <span class="flex h-full w-full items-center justify-center rounded-lg peer-checked:bg-[#0F9BA8] peer-checked:text-white">
+                                            {{ $columna }}
+                                        </span>
 
-                                                <span
-                                                    class="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-lg bg-gray-400 text-xs font-semibold text-white"
-                                                    title="Asiento no disponible">
-                                                    {{ $columna }}
-                                                </span>
+                                    </label>
 
-                                            {{-- ASIENTO DISPONIBLE --}}
-                                            @else
+                                    @endif
 
-                                                <label class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#0F9BA8] bg-blue-50 text-xs font-semibold text-[#102A36] transition hover:bg-blue-100">
-
-                                                    <input
-                                                        type="checkbox"
-                                                        name="asientos[]"
-                                                        value="{{ $asiento }}"
-                                                        class="sr-only peer"
-                                                    >
-
-                                                    <span class="flex h-full w-full items-center justify-center rounded-lg peer-checked:bg-[#0F9BA8] peer-checked:text-white">
-                                                        {{ $columna }}
-                                                    </span>
-
-                                                </label>
-
-                                            @endif
-
-                                        @endif
+                                    @endif
 
                                     @endforeach
 
-                                </div>
+                            </div>
 
                             @endif
 
-                        @endforeach
+                            @endforeach
 
                     </div>
 
