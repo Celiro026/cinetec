@@ -439,15 +439,21 @@
 
                         <button type="submit"
                             id="botonConfirmar"
-                            class="mt-6 w-full rounded-xl bg-[#F28C45] px-5 py-4 font-bold text-white shadow transition hover:bg-[#F28C45]/90">
+                            class="mt-6 w-full cursor-pointer rounded-xl bg-[#F28C45] px-5 py-4 font-bold text-white shadow transition hover:bg-[#F28C45]/90">
                             Confirmar compra
                         </button>
+
+                        <a href="{{ route('confiteria') }}"
+                            class="mt-3 block w-full rounded-xl border border-gray-300 bg-[#F6F4EF] px-4 py-3 text-center font-semibold text-gray-600 transition duration-300 hover:border-gray-400 hover:bg-gray-200 hover:text-[#102A36]">
+                            Volver a confitería
+                        </a>
 
                         <p class="mt-3 text-center text-xs text-gray-400">
                             Al continuar, confirmarás la compra.
                         </p>
 
                     </div>
+                    
                 </aside>
 
 

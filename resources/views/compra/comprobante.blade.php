@@ -292,7 +292,15 @@
                 if ($entradas->isNotEmpty()) {
                 $contenidoQR .= ' | Asientos: '
                 . implode(', ', $asientos);
-                } else {
+                }
+
+                if ($productosConfiteria->isNotEmpty()) {
+                $detalleProductos = $productosConfiteria
+                ->map(fn ($producto) => $producto->nombre . ' x' . $producto->cantidad)
+                ->implode(', ');
+
+                $contenidoQR .= ' | Confiteria: ' . $detalleProductos;
+                } elseif ($entradas->isEmpty()) {
                 $contenidoQR .= ' | Compra exclusiva de confitería';
                 }
 
