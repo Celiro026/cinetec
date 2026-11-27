@@ -27,16 +27,26 @@
         <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
 
             {{-- MENSAJES DEL CARRITO --}}
-            @if(session('success'))
-            <div role="status" class="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#14B8A6]/40 bg-[#E6F7F5] px-5 py-4 text-sm font-semibold text-[#0F5C5E] shadow-sm">
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0D9488] text-xs font-extrabold text-white">
-                        ✓
-                    </span>
-                    <span>{{ session('success') }}</span>
-                </div>
+            <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
+                @if (session('success'))
+                    <div
+                        id="toast-confiteria"
+                        class="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white px-5 py-4 text-sm font-bold text-[#102A36] shadow-2xl transition-all duration-500"
+                    >
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs text-white">
+                            ✓
+                        </span>
+                        <span>{{ session('success') }}</span>
+                        <button
+                            type="button"
+                            onclick="this.parentElement.remove()"
+                            class="ml-2 text-gray-400 hover:text-gray-600"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                @endif
             </div>
-            @endif
 
             @if(session('error'))
             <div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
@@ -212,7 +222,7 @@
 
 
                             {{-- SELECCIONAR CANTIDAD Y AGREGAR AL CARRITO --}}
-                            <form action="{{ route('confiteria.agregar') }}" method="POST" class="mt-5">
+                            <form action="{{ route('confiteria.agregar') }}" method="POST" class="form-agregar-carrito mt-5">
                                 @csrf
 
                                 <input
@@ -239,8 +249,8 @@
                                     <input
                                         type="number"
                                         name="cantidad"
-                                        value="{{ $cantidades[$producto->id] ?? 1 }}"
-                                        min="0"
+                                        value="1"
+                                        min="1"
                                         max="{{ $producto->stock }}"
                                         required
                                         class="h-10 w-16 rounded-xl border border-gray-200 text-center text-sm font-bold text-[#102A36] outline-none focus:border-[#F28C45] focus:ring-2 focus:ring-[#F28C45]/20">
@@ -319,5 +329,90 @@
         </main>
 
     </div>
+
+
+    {{-- SCRIPT PARA AGREGAR SIN RECARGAR NI SUBIR LA PANTALLA --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toastContainer = document.getElementById('toast-container');
+
+            function mostrarToast(mensaje, esError = false) {
+                if (!toastContainer) return;
+
+                toastContainer.innerHTML = '';
+
+                const toast = document.createElement('div');
+                toast.className = `flex items-center gap-3 rounded-2xl border ${esError ? 'border-red-200' : 'border-emerald-200'} bg-white px-5 py-4 text-sm font-bold text-[#102A36] shadow-2xl transition-all duration-300 translate-y-4 opacity-0`;
+
+                toast.innerHTML = `
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${esError ? 'bg-red-600' : 'bg-emerald-600'} text-xs text-white">
+                        ${esError ? '✕' : '✓'}
+                    </span>
+                    <span>${mensaje}</span>
+                    <button type="button" class="ml-2 text-gray-400 hover:text-gray-600" onclick="this.parentElement.remove()">
+                        ✕
+                    </button>
+                `;
+
+                toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-4', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-4');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            document.querySelectorAll('.form-agregar-carrito').forEach(function (form) {
+                form.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const boton = form.querySelector('button[type="submit"]');
+                    const inputCantidad = form.querySelector('input[name="cantidad"]');
+
+                    if (boton.disabled) return;
+
+                    const textoOriginal = boton.textContent.trim();
+                    boton.disabled = true;
+                    boton.textContent = 'Agregando...';
+                    boton.classList.add('opacity-75');
+
+                    try {
+                        const formData = new FormData(form);
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'same-origin',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+
+                        if (response.ok) {
+                            mostrarToast('Producto agregado al carrito correctamente.');
+                            if (inputCantidad) {
+                                inputCantidad.value = 1;
+                            }
+                        } else if (response.status === 422) {
+                            const data = await response.json().catch(() => null);
+                            const msg = data?.message || 'La cantidad supera el stock disponible.';
+                            mostrarToast(msg, true);
+                        } else {
+                            mostrarToast('No se pudo agregar el producto al carrito.', true);
+                        }
+                    } catch (error) {
+                        mostrarToast('Error de conexión al agregar el producto.', true);
+                    } finally {
+                        boton.disabled = false;
+                        boton.textContent = textoOriginal;
+                        boton.classList.remove('opacity-75');
+                    }
+                });
+            });
+        });
+    </script>
 
 </x-layout-cinetec>

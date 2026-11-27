@@ -27,7 +27,7 @@
     <main class="mx-auto max-w-6xl px-6 py-8">
 
 
-                {{-- BUSCADOR --}}
+        {{-- BUSCADOR --}}
         <form
             method="GET"
             action="{{ route('cartelera') }}"
@@ -87,7 +87,7 @@
                     class="rounded-xl border px-5 py-3 text-sm font-semibold transition
                     {{ ! $genero ? 'border-[#102A36] bg-[#102A36] text-white' : 'border-gray-200 bg-white text-[#214653] hover:border-[#F28C45]' }}"
                 >
-                     Todos
+                    Todos
                 </a>
 
                 {{-- Géneros de las películas activas --}}
@@ -112,7 +112,7 @@
         {{-- 4. DISTRIBUCIÓN DE PELÍCULAS             --}}
         {{-- ======================================== --}}
 
-        <div class="grid gap-5 md:grid-cols-3">
+        <div class="grid gap-6 md:grid-cols-3">
 
 
             {{-- ==================================== --}}
@@ -121,54 +121,63 @@
 
             @forelse ($peliculas as $pelicula)
 
+                @php
+                    $clasificacion = strtoupper(trim($pelicula->clasificacion ?? 'APT'));
+                    $badgeColor = match(true) {
+                        str_contains($clasificacion, '18') => 'bg-[#D9383A] text-white',
+                        str_contains($clasificacion, '14') => 'bg-[#E5B822] text-[#102A36]',
+                        default => 'bg-[#38B261] text-white',
+                    };
+                @endphp
+
                 {{-- Tarjeta individual de cada película --}}
-                <article class="overflow-hidden rounded-lg bg-white shadow-md">
+                <article class="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg">
 
 
                     {{-- ================================= --}}
-                    {{-- 6. PÓSTER DE LA PELÍCULA          --}}
+                    {{-- 6. PÓSTER DE LA PELÍCULA + BADGE  --}}
                     {{-- ================================= --}}
 
-                    {{-- Comprueba si existe una imagen registrada --}}
-                    @if ($pelicula->imagen_poster)
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-petroleo">
 
-                        <img
-                            src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
-                            alt="{{ $pelicula->titulo }}"
-                            class="aspect-[2/3] w-full object-cover"
-                        >
+                        @if ($pelicula->imagen_poster)
+                            <img
+                                src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
+                                alt="{{ $pelicula->titulo }}"
+                                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            >
+                        @else
+                            <div class="flex h-full w-full items-center justify-center bg-petroleo text-white/50">
+                                Sin imagen
+                            </div>
+                        @endif
 
-                    @else
+                        {{-- Etiqueta flotante de clasificación (APT, +14, +18) --}}
+                        <span class="absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-extrabold shadow-md {{ $badgeColor }}">
+                            {{ $clasificacion }}
+                        </span>
 
-                        {{-- Imagen de respaldo cuando no hay póster --}}
-                        <div class="h-64 bg-petroleo">
-                        </div>
-
-                    @endif
+                    </div>
 
 
                     {{-- ================================= --}}
                     {{-- 7. INFORMACIÓN DE LA PELÍCULA     --}}
                     {{-- ================================= --}}
 
-                    <div class="p-5">
+                    <div class="flex flex-1 flex-col justify-between p-5">
 
-                        {{-- Nombre de la película --}}
-                        <h2 class="text-lg font-bold text-petroleo">
-                            {{ $pelicula->titulo }}
-                        </h2>
+                        <div>
+                            {{-- Nombre de la película --}}
+                            <h2 class="text-lg font-bold text-[#102A36]">
+                                {{ $pelicula->titulo }}
+                            </h2>
 
+                            {{-- Género y duración --}}
+                            <p class="mt-1.5 text-sm text-gray-500">
+                                {{ $pelicula->genero }} · {{ $pelicula->duracion }} min
+                            </p>
+                        </div>
 
-                        {{-- Género, duración y clasificación --}}
-                        <p class="mt-2 text-sm text-gray-600">
-
-                            {{ $pelicula->genero }}
-                            ·
-                            {{ $pelicula->duracion }} min
-                            ·
-                            {{ $pelicula->clasificacion }}
-
-                        </p>
 
                         {{-- ================================= --}}
                         {{-- 8. BOTÓN PARA VER FUNCIONES      --}}
@@ -176,9 +185,14 @@
 
                         <a
                             href="{{ route('funciones', $pelicula->id) }}"
-                            class="mt-4 block rounded bg-marca px-4 py-3 text-center font-bold text-white"
+                            class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D97724] bg-[#FFFDF9] px-4 py-3 text-sm font-bold text-[#B85F25] transition duration-200 hover:bg-[#F28C45] hover:text-[#102A36]"
                         >
-                            Ver horarios y salas
+                            {{-- Icono de ticket --}}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                            </svg>
+
+                            <span>Ver funciones</span>
                         </a>
 
                     </div>
@@ -188,7 +202,7 @@
             @empty
 
                 {{-- Mensaje cuando no hay películas registradas o encontradas --}}
-                <p>
+                <p class="col-span-full text-center text-gray-500">
                     No se encontraron películas.
                 </p>
 
