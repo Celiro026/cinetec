@@ -1,17 +1,4 @@
 <?php
-
-/*
-|--------------------------------------------------------------------------
-| CINETEC - RUTAS WEB
-|--------------------------------------------------------------------------
-|
-| Laboratorio 08: Autenticación y roles con Spatie.
-| Laboratorio 09: Rutas y controladores.
-| Laboratorio 12: Modelos y relaciones Eloquent.
-| Laboratorio 13: CRUD mediante Route::resource().
-|
-*/
-
 // CONTROLADORES ADMINISTRATIVOS
 use App\Http\Controllers\Admin\PeliculaController;
 use App\Http\Controllers\Admin\ProductoConfiteriaController;

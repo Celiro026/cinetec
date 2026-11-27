@@ -54,7 +54,8 @@
                 class="min-w-48 flex-1 rounded-lg border p-3"
             >
 
-            <select name="estado"
+                <select name="estado"
+                    onchange="this.form.submit()"
                     class="rounded-lg border p-3">
 
                 <option value="">
@@ -75,7 +76,7 @@
 
             <button type="submit"
                     class="rounded-lg bg-[#214653] px-5 py-3 text-white transition hover:bg-[#102A36]">
-                Filtrar
+                Buscar
             </button>
 
             <a href="{{ route('admin.peliculas.index') }}"

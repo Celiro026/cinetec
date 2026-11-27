@@ -1,15 +1,13 @@
 <?php
-
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;//relacion de uno a muchos
+use Illuminate\Database\Eloquent\Attributes\Fillable;//indica que campos se pueden llenar de la tabla
+use Illuminate\Database\Eloquent\Attributes\Scope;//define un scope para filtrar resultados de la tabla
+use Illuminate\Database\Eloquent\Builder;//permite construir consultas a la base de datos
 
-// Modelo de películas utilizado por CineTec.
-#[Fillable([
+// Indica que campos pueden recibir datos
+#[Fillable([  
     'titulo',
     'sinopsis',
     'genero',
@@ -24,7 +22,6 @@ use Illuminate\Database\Eloquent\Builder;
 ])]
 class Pelicula extends Model
 {
-    // LABORATORIO 12: Relación entre película y funciones.
     // Una película puede tener muchas funciones.
     public function funciones(): HasMany
     {
@@ -40,12 +37,11 @@ class Pelicula extends Model
         ];
     }
 
-
-    // Permite consultar solamente las películas activas.
+    // Permite consultar reutilizables
     #[Scope]
     protected function activas(Builder $consulta): Builder
     {
-        return $consulta->where('estado', 'activa');
+        return $consulta->where('estado', 'activa');//filtra
     }
 
 }
