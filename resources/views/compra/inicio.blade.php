@@ -76,7 +76,7 @@
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
 
             <div class="flex items-center gap-3">
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F28C45]/15 text-2xl text-[#F28C45]">
+                <span class="text-2xl leading-none text-[#F28C45]">
                     🎬
                 </span>
                 <h2 class="text-2xl font-extrabold text-[#102A36] sm:text-3xl">
@@ -357,7 +357,7 @@
                 <div class="lg:col-span-7">
 
                     <div class="inline-flex items-center gap-2 rounded-full bg-[#F28C45]/15 px-4 py-1.5 text-xs font-extrabold tracking-wider text-[#B85F25] uppercase">
-                        <span>🎬 Conoce CineTec</span>
+                        <span>Conoce CineTec</span>
                     </div>
 
                     <h2 class="mt-4 text-2xl font-black text-[#102A36] sm:text-3xl">
@@ -431,7 +431,7 @@
             </div>
 
         </section>
-        
+
     </main>
 
     
