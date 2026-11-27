@@ -4,6 +4,11 @@
         <div class="mx-auto max-w-6xl">
             <h1 class="text-3xl font-bold">Mis compras</h1>
             <p>Historial de tus entradas y productos de confitería.</p>
+
+                        <a href="{{ route('cliente.perfil') }}"
+               class="mt-4 inline-block rounded-xl border border-white px-5 py-2 text-sm font-bold text-white transition hover:bg-white hover:text-[#102A36]">
+                ← Volver a mi perfil
+            </a>
         </div>
     </header>
 
@@ -25,11 +30,10 @@
 
             <div class="overflow-x-auto rounded-xl bg-white p-6 shadow">
 
-                <table class="w-full text-left text-sm">
+                <table class="w-full text-center text-sm">
 
                     <thead class="bg-[#102A36] text-white">
                         <tr>
-                            <th class="p-3">N°</th>
                             <th class="p-3">Fecha</th>
                             <th class="p-3">Película</th>
                             <th class="p-3">Entradas</th>
@@ -43,8 +47,6 @@
                     <tbody>
                         @foreach ($compras as $compra)
                             <tr class="border-b hover:bg-gray-50">
-
-                                <td class="p-3 font-semibold">#{{ $compra->id }}</td>
 
                                 <td class="p-3">
                                     {{ \Carbon\Carbon::parse($compra->created_at)->format('d/m/Y H:i') }}

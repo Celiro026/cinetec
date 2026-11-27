@@ -366,14 +366,57 @@
                     </div>
 
 
-                    {{-- CONTINUAR COMPRANDO --}}
-                    <a href="{{ route('cartelera') }}"
-                        class="mt-6 flex w-full items-center justify-center rounded-xl bg-[#F28C45] px-5 py-4 text-sm font-bold text-[#102A36] transition hover:bg-[#E67832]">
+                    {{-- 1. CONTINUAR AL PAGO --}}
+                    <form
+                        method="GET"
+                        action="{{ route('pago') }}"
+                        class="mt-7">
 
-                        Continuar comprando
+                        @if($funcion && count($asientos) > 0)
+                        <input
+                            type="hidden"
+                            name="funcion_id"
+                            value="{{ $funcion->id }}">
 
+                        @foreach ($asientos as $asiento)
+                        <input
+                            type="hidden"
+                            name="asientos[]"
+                            value="{{ $asiento }}">
+                        @endforeach
+                        @endif
+
+                        <button
+                            type="submit"
+                            class="w-full cursor-pointer rounded-xl bg-[#F28C45] px-4 py-3 font-bold text-[#102A36] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#E67832] hover:shadow-md">
+                            Continuar compra
+                        </button>
+
+                    </form>
+
+                    {{-- 2. SEGUIR VIENDO PELÍCULAS --}}
+                    <a
+                        href="{{ route('cartelera') }}"
+                        class="mt-3 block w-full rounded-xl border-2 border-[#102A36] px-4 py-3 text-center font-bold text-[#102A36] transition duration-300 hover:bg-[#102A36] hover:text-white">
+                        Seguir viendo películas
                     </a>
 
+                    {{-- 3. CANCELAR COMPRA --}}
+                    <form
+                        method="POST"
+                        action="{{ route('carrito.cancelar') }}"
+                        class="mt-3"
+                        onsubmit="return confirm('¿Estás seguro de que deseas cancelar y vaciar tu compra?');">
+
+                        @csrf
+
+                        <button
+                            type="submit"
+                            class="w-full cursor-pointer rounded-xl border border-gray-300 bg-[#F6F4EF] px-4 py-3 font-semibold text-gray-600 transition duration-300 hover:border-gray-400 hover:bg-gray-200 hover:text-[#102A36]">
+                            Eliminar / cancelar compra
+                        </button>
+
+                    </form>
 
                     <p class="mt-4 text-center text-xs text-gray-400">
                         Revisa tus productos y entradas antes de continuar con el pago.

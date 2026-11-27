@@ -1,15 +1,12 @@
 <?php
-
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;//plano de la tabla
+use Illuminate\Support\Facades\Schema;//contructo de la tabla
 
+//php artisan make:migration create_peliculas_table
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
+    public function up(): void //lo que se hace al ejecutar migrate
     {
         Schema::create('peliculas', function (Blueprint $table) {
             $table->id();
@@ -28,10 +25,7 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function down(): void //como se deshace
     {
         Schema::dropIfExists('peliculas');
     }

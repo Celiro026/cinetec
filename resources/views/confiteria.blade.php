@@ -28,19 +28,24 @@
 
             {{-- MENSAJES DEL CARRITO --}}
             @if(session('success'))
-            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-semibold text-green-700">
-                ✓ {{ session('success') }}
+            <div role="status" class="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#14B8A6]/40 bg-[#E6F7F5] px-5 py-4 text-sm font-semibold text-[#0F5C5E] shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0D9488] text-xs font-extrabold text-white">
+                        ✓
+                    </span>
+                    <span>{{ session('success') }}</span>
+                </div>
             </div>
             @endif
 
             @if(session('error'))
-            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
+            <div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
                 ⚠ {{ session('error') }}
             </div>
             @endif
 
             @if($errors->any())
-            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+            <div role="alert" class="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
                 <ul class="list-inside list-disc">
                     @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
