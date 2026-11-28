@@ -273,5 +273,140 @@
         </form>
 
     </div>
+        {{-- SCRIPT DEL BUSCADOR DE PELÍCULAS --}}
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
+            const contenedor = document.getElementById(
+                'contenedor-buscador-peliculas'
+            );
+
+            const buscador = document.getElementById('buscar_pelicula');
+            const peliculaId = document.getElementById('pelicula_id');
+            const resultados = document.getElementById('resultados_peliculas');
+            const limpiar = document.getElementById('limpiar_pelicula');
+            const sinResultados = document.getElementById('sin_resultados_peliculas');
+
+            const opciones = Array.from(
+                document.querySelectorAll('.opcion-pelicula')
+            );
+
+            // Normalizar texto para buscar sin importar tildes.
+            function normalizar(texto) {
+                return texto
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .trim();
+            }
+
+            // Mostrar u ocultar el botón de limpiar.
+            function actualizarLimpiar() {
+                limpiar.classList.toggle(
+                    'hidden',
+                    buscador.value.trim() === ''
+                );
+            }
+
+            // Cargar la película actual al editar.
+            const seleccionada = opciones.find(
+                opcion => opcion.dataset.id === peliculaId.value
+            );
+
+            if (seleccionada) {
+                buscador.value = seleccionada.dataset.nombre;
+            }
+
+            actualizarLimpiar();
+
+            // Filtrar las películas mientras escribimos.
+            buscador.addEventListener('input', function () {
+
+                const texto = normalizar(buscador.value);
+
+                // Se elimina el ID anterior al modificar el texto.
+                peliculaId.value = '';
+                buscador.setCustomValidity('');
+
+                actualizarLimpiar();
+
+                if (!texto) {
+                    resultados.classList.add('hidden');
+                    return;
+                }
+
+                let coincidencias = 0;
+
+                opciones.forEach(opcion => {
+
+                    const nombre = normalizar(opcion.dataset.nombre);
+                    const coincide = nombre.includes(texto);
+
+                    opcion.classList.toggle('hidden', !coincide);
+
+                    if (coincide) {
+                        coincidencias++;
+                    }
+                });
+
+                sinResultados.classList.toggle(
+                    'hidden',
+                    coincidencias !== 0
+                );
+
+                resultados.classList.remove('hidden');
+            });
+
+            // Seleccionar película de los resultados.
+            opciones.forEach(opcion => {
+
+                opcion.addEventListener('click', function () {
+
+                    buscador.value = opcion.dataset.nombre;
+                    peliculaId.value = opcion.dataset.id;
+
+                    buscador.setCustomValidity('');
+                    resultados.classList.add('hidden');
+
+                    actualizarLimpiar();
+                });
+            });
+
+            // Limpiar el campo de búsqueda.
+            limpiar.addEventListener('click', function () {
+
+                buscador.value = '';
+                peliculaId.value = '';
+
+                buscador.setCustomValidity('');
+                resultados.classList.add('hidden');
+
+                actualizarLimpiar();
+                buscador.focus();
+            });
+
+            // Cerrar la lista al hacer clic fuera.
+            document.addEventListener('click', function (event) {
+
+                if (!contenedor.contains(event.target)) {
+                    resultados.classList.add('hidden');
+                }
+            });
+
+            // Validar que se seleccionó una película real.
+            buscador.form.addEventListener('submit', function (event) {
+
+                if (!peliculaId.value) {
+
+                    event.preventDefault();
+
+                    buscador.setCustomValidity(
+                        'Selecciona una película de los resultados.'
+                    );
+
+                    buscador.reportValidity();
+                }
+            });
+        });
+        </script>
 @endsection
