@@ -206,7 +206,7 @@
 
                                             <button
                                                 type="submit"
-                                                class="rounded bg-green-600 px-3 py-2 text-white transition hover:bg-green-700"
+                                                class="bg-[#0F9BA8] hover:bg-[#0b7f8a] text-white px-3 py-2 rounded-lg text-sm transition"
                                             >
                                                 Reabrir
                                             </button>
