@@ -31,11 +31,6 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('cliente.perfil') }}"
-                       class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/5 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white hover:text-[#102A36]">
-                        <span>←</span>
-                        <span>Volver a mi perfil</span>
-                    </a>
                 </div>
 
             </div>
@@ -130,7 +125,6 @@
                                                 <span class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F9BA8]/15 px-3 py-1.5 text-xs font-bold text-[#0B727C]">
                                                     <span>{{ $pelicula->titulo }}</span>
                                                 </span>
-                                                </div>
                                             @else
                                                 <span class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F28C45]/15 px-3 py-1.5 text-xs font-bold text-[#B85F25]">
                                                     <span>Solo confitería</span>

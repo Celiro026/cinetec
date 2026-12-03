@@ -255,7 +255,7 @@ Route::middleware('auth')
 
         // Cliente: ingresar a la cartelera pública.
         return redirect()
-            ->route('cartelera');
+            ->route('inicio');
     })
     ->name('panel');
 
