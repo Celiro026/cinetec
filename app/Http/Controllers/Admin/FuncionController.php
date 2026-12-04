@@ -14,7 +14,13 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-
+/**
+ * CINETEC - CONTROLADOR DE FUNCIONES
+ *
+ * .
+ * 
+ * persistencia y cancelación lógica.
+ */
 class FuncionController extends Controller
 {
     /**
@@ -412,9 +418,6 @@ public function reactivar(Funcion $funcion): RedirectResponse
             (int) $pelicula->duracion
         );
 
-        // CORRECCIÓN: Se eliminó el bloque que impedía 
-        // terminar después de medianoche, ya que un cine
-        // real tiene funciones de trasnoche.
 
         // Devolver la hora calculada.
         return $fin->format('H:i:s');
@@ -443,7 +446,6 @@ public function reactivar(Funcion $funcion): RedirectResponse
             $this->calcularFin($datos)
         );
 
-        // CORRECCIÓN: Ajuste por si la función cruza la medianoche
         if ($finNuevo->lt($inicioNuevo)) {
             $finNuevo->addDay();
         }
@@ -509,7 +511,6 @@ public function reactivar(Funcion $funcion): RedirectResponse
                     )
                 );
 
-            // CORRECCIÓN: Ajuste si la función existente cruzó la medianoche
             if ($finActual->lt($inicioActual)) {
                 $finActual->addDay();
             }
