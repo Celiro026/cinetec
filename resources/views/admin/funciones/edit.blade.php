@@ -50,15 +50,14 @@
         @method('PUT')
 
 
-        {{-- BUSCADOR DE PELÍCULAS CON AUTOCOMPLETADO --}}
-        <div class="relative" id="contenedor-buscador-peliculas">
+        {{-- PELÍCULA (NO SE PUEDE CAMBIAR AL EDITAR) --}}
+        <div>
 
             <label for="buscar_pelicula"
                 class="mb-2 block font-semibold">
                 Película
             </label>
 
-            {{-- Campo de búsqueda visual --}}
             <div class="relative">
 
                 {{-- Icono de lupa --}}
@@ -68,89 +67,39 @@
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                     stroke-width="2"
-                    class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500">
+                    class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400">
                     <circle cx="11" cy="11" r="8"/>
                     <path d="m21 21-4.35-4.35"/>
                 </svg>
 
+                {{-- Campo de solo lectura con el nombre de la película --}}
                 <input
                     type="text"
                     id="buscar_pelicula"
-                    placeholder="Buscar película por nombre..."
-                    autocomplete="off"
-                    required
-                    class="w-full rounded-lg border border-gray-300 bg-white py-3 pl-12 pr-12 text-[#102A36] focus:border-[#0F9BA8] focus:outline-none focus:ring-2 focus:ring-[#0F9BA8]/20"
+                    value="{{ $funcion->pelicula?->titulo }}"
+                    readonly
+                    class="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 py-3 pl-12 pr-12 text-gray-600 focus:outline-none"
                 >
 
-                {{-- Botón limpiar búsqueda --}}
-                <button
-                    type="button"
-                    id="limpiar_pelicula"
-                    class="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full p-1 text-gray-500 hover:bg-gray-100"
-                    aria-label="Limpiar película">
-                    ✕
-                </button>
+                {{-- Candado: indica que el campo está bloqueado --}}
+                <span
+                    class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    title="La película no se puede cambiar">
+                    🔒
+                </span>
 
             </div>
 
-            {{-- ID real que recibe Laravel --}}
+            {{-- ID de la película (no cambia) --}}
             <input
                 type="hidden"
-                id="pelicula_id"
                 name="pelicula_id"
-                value="{{ old('pelicula_id', $funcion->pelicula_id) }}"
+                value="{{ $funcion->pelicula_id }}"
             >
 
-            {{-- Lista de resultados --}}
-            <div
-                id="resultados_peliculas"
-                class="absolute left-0 right-0 top-full z-50 mt-2 hidden max-h-64 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl"
-            >
-
-                @foreach ($peliculas as $pelicula)
-
-                    <button
-                        type="button"
-                        class="opcion-pelicula flex w-full items-center gap-3 border-b border-gray-100 px-4 py-3 text-left transition hover:bg-[#D9F3F6]"
-                        data-id="{{ $pelicula->id }}"
-                        data-nombre="{{ $pelicula->titulo }}"
-                        data-duracion="{{ $pelicula->duracion }}">
-
-                        {{-- Póster de la película --}}
-                        @if ($pelicula->imagen_poster)
-                            <img
-                                src="{{ asset('storage/' . $pelicula->imagen_poster) }}"
-                                alt="{{ $pelicula->titulo }}"
-                                class="h-12 w-9 shrink-0 rounded object-cover">
-                        @else
-                            <div class="flex h-12 w-9 shrink-0 items-center justify-center rounded bg-gray-200 text-xs text-gray-500">
-                                🎬
-                            </div>
-                        @endif
-
-                        {{-- Nombre y duración --}}
-                        <div class="min-w-0">
-                            <span class="block font-semibold text-[#102A36]">
-                                {{ $pelicula->titulo }}
-                            </span>
-
-                            <span class="text-sm text-gray-500">
-                                {{ $pelicula->duracion }} min
-                            </span>
-                        </div>
-
-                    </button>
-
-                @endforeach
-
-                {{-- Mensaje cuando no hay coincidencias --}}
-                <p
-                    id="sin_resultados_peliculas"
-                    class="hidden px-4 py-4 text-sm text-gray-500">
-                    No se encontraron películas.
-                </p>
-
-            </div>
+            <p class="mt-2 text-sm text-gray-500">
+                La película no se puede cambiar. Si necesitas otra, registra una nueva función.
+            </p>
 
         </div>
 

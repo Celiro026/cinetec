@@ -37,7 +37,10 @@ class PeliculaController extends Controller
             ->withQueryString();
             // Conserva los filtros al cambiar de página.
 
-        return view('admin.peliculas.index', compact('peliculas'));
+        $peliculasBuscador = Pelicula::orderBy('titulo')->get();
+        // Todas las películas para el buscador con imagen.
+
+        return view('admin.peliculas.index', compact('peliculas', 'peliculasBuscador'));
     }
 
     // Mostrar formulario de registro

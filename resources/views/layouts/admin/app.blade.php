@@ -29,6 +29,12 @@
         );
         pointer-events: none;
     }
+    /* Barra de desplazamiento delgada del menú lateral
+       (al bajar dentro del menú aparece "Cerrar sesión") */
+    #adminSidebar {
+        scrollbar-width: thin;
+        scrollbar-color: #214653 transparent;
+    }
 </style>
 
 </head>
@@ -36,7 +42,7 @@
 <body class="min-h-screen bg-[#F6F4EF]">
 
 {{-- ENCABEZADO ADMINISTRATIVO CINETEC --}}
-<header class="flex min-h-24 items-center gap-5
+<header class="sticky top-0 z-[60] flex h-24 items-center gap-5
                border-b-[3px] border-[#F28C45]
                bg-[#003744] px-6 py-3 text-white">
 
@@ -129,11 +135,12 @@
         <!-- Menú lateral administrativo -->
 
         <aside id="adminSidebar"
-            class="w-64 shrink-0 self-stretch
+            class="sticky top-24 h-[calc(100vh-6rem)] self-start
+                w-64 shrink-0
                 flex flex-col
+                overflow-y-auto
                 bg-[#003744] text-white
-                transition-all duration-300
-                overflow-hidden">
+                transition-all duration-300">
 
                     <nav class="p-6 space-y-3">
                 <p class="sidebar-label text-gray-300 text-xs uppercase mb-4">
@@ -319,7 +326,7 @@
             </div>
 
             {{-- CERRAR SESIÓN DEL ADMINISTRADOR --}}
-            <div class="shrink-0 border-t border-[#214653] p-4">
+            <div class="mt-auto shrink-0 border-t border-[#214653] p-4">
                 {{-- Formulario para cerrar la sesión de Laravel --}}
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

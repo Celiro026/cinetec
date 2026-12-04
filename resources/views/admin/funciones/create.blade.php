@@ -1,9 +1,6 @@
 
 {{--
     CINETEC - REGISTRAR FUNCIÓN
-
-    GLAB 10: Vistas Blade y Tailwind CSS.
-    GLAB 13: Formulario create y método store.
 --}}
 
 @extends('layouts.admin.app')

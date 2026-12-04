@@ -1,9 +1,5 @@
 {{--
     CINETEC - COMPROBANTE ACADÉMICO
-
-    GLAB 10: Vistas Blade y Tailwind CSS.
-    GLAB 12: Relaciones Eloquent.
-
     Nota: No es una boleta electrónica SUNAT.
 --}}
 

@@ -14,13 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/**
- * CINETEC - CONTROLADOR DE FUNCIONES
- *
- * GLAB 12: Modelos Eloquent y relaciones belongsTo.
- * GLAB 13: Controlador resource, validaciones,
- * persistencia y cancelación lógica.
- */
+
 class FuncionController extends Controller
 {
     /**
@@ -65,9 +59,12 @@ class FuncionController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // Películas para el buscador con imagen.
+        $peliculas = Pelicula::orderBy('titulo')->get();
+
         return view(
             'admin.funciones.index',
-            compact('funciones')
+            compact('funciones', 'peliculas')
         );
     }
 
@@ -375,7 +372,7 @@ public function reactivar(Funcion $funcion): RedirectResponse
     }
 
     /**
-     * CORRECCIÓN: VALIDAR HORA FUTURA
+     *  VALIDAR HORA FUTURA
      *
      * Evita que se programen funciones en horas que ya pasaron
      * si la fecha elegida es la de hoy.
